@@ -1,6 +1,6 @@
 # VA Blog 静态站部署说明
 
-此目录是拟议独立博客仓库的根目录。首次导入时保留 .github/workflows/pages.yml、package-lock.json、src、public、scripts 与构建配置。文档站源码、已有本地试验数据、node_modules、dist 和 .astro 均无需上传。
+这是独立的 vLLM Ascend Blog 演示仓库。[浏览演示站](https://henryavery12138-cpu.github.io/va-blog-demo/) · [查看发布进度](https://github.com/henryavery12138-cpu/va-blog-demo/actions)。站内文章为排版和发文流程示例。
 
 ## 本地开发与产物校验
 
