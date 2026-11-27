@@ -1,0 +1,8 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import Card from "../../components/Card.astro";
+import { articles, href } from "../../blog";
+export async function getStaticPaths(){const posts=await articles();return [...new Set(posts.flatMap(p=>p.data.tags))].map(tag=>({params:{tag},props:{tag,posts:posts.filter(p=>p.data.tags.includes(tag))}}));}
+const {tag,posts}=Astro.props;
+---
+<Shell title={tag}><section class="taghead"><a href={href()}>← Blog</a><h1>{tag}</h1></section><div class="grid">{posts.map(p=><Card p={p}/>)}</div></Shell>

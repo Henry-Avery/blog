@@ -1,0 +1,16 @@
+---
+import { href, postUrl, minutes, displayDate } from "../blog";
+const { p, featured = false } = Astro.props;
+const Heading = featured ? "h2" : "h3";
+---
+<article class:list={["card", { featured }]}>
+  <a href={postUrl(p)}>
+    <div class="cover"><img src={href(p.data.cover)} alt={p.data.coverAlt} width="900" height="450"/></div>
+    <div class="copy">
+      {featured && <span class="featured-label">Featured</span>}
+      <Heading>{p.data.title}</Heading>
+      <div class="meta"><time datetime={p.data.date.toISOString()}>{displayDate(p)}</time><span>·</span><span>{minutes(p)} min read</span></div>
+      <p>{p.data.summary}</p>
+    </div>
+  </a>
+</article>

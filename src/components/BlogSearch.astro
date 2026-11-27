@@ -1,0 +1,40 @@
+---
+import { articles, postUrl } from "../blog";
+const { label = "Search blog posts..." } = Astro.props;
+const posts = await articles();
+---
+<div class="post-search" data-search>
+  <label class="search-field"><i class="magnifier" aria-hidden="true"></i>
+    <input type="search" autocomplete="off" placeholder={label} aria-label="搜索博客文章" />
+  </label>
+  <div class="matches" hidden>
+    {posts.map(p => <a href={postUrl(p)} data-keywords={[p.data.title, p.data.summary, ...p.data.tags].join(" ")}>{p.data.title}</a>)}
+    <p hidden role="status">没有匹配的文章</p>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-search]").forEach(box => {
+    const field = box.querySelector("input")!;
+    const matches = box.querySelector<HTMLElement>(".matches")!;
+    const items = [...matches.querySelectorAll<HTMLAnchorElement>("a")];
+    function update() {
+      const query = field.value.trim().toLowerCase();
+      items.forEach(link => { link.hidden = !link.dataset.keywords!.toLowerCase().includes(query) });
+      matches.querySelector("p")!.hidden = items.some(link => !link.hidden);
+      matches.hidden = query.length === 0;
+    }
+    field.addEventListener("input", update);
+    field.addEventListener("focus", update);
+    box.addEventListener("focusout", event => {
+      if (!box.contains(event.relatedTarget as Node)) matches.hidden = true;
+    });
+    field.addEventListener("keydown", event => {
+      if (event.key === "Escape") matches.hidden = true;
+      if (event.key === "ArrowDown" && !matches.hidden) {
+        event.preventDefault();
+        items.find(link => !link.hidden)?.focus();
+      }
+      if (event.key === "Enter" && !matches.hidden) items.find(link => !link.hidden)?.click();
+    });
+  });
+</script>

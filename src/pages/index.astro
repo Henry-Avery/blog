@@ -1,0 +1,22 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Card from "../components/Card.astro";
+import BlogSearch from "../components/BlogSearch.astro";
+import { articles, postUrl, tagUrl, displayDate } from "../blog";
+const posts = await articles();
+const feature = posts.find(p => p.data.featured) ?? posts[0];
+const tags = [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
+  tag, count: posts.filter(p => p.data.tags.includes(tag)).length
+})).sort((a,b) => b.count-a.count);
+---
+<Shell>
+  <section class="intro"><div><h1>Blog</h1><p>Engineering notes on serving models with Ascend NPUs, inference performance and profiling, and the latest from the vLLM Ascend community.</p></div><BlogSearch/></section>
+  <div class="layout"><section aria-label="博客文章">
+    {feature && <Card p={feature} featured/>}
+    <div class="grid">{posts.filter(p => p.id !== feature?.id).map(p => <Card p={p}/>)}</div>
+  </section>
+  <aside class="sidebar">
+    <h2>Recent</h2>{posts.slice(0,5).map(p => <a class="recent" href={postUrl(p)}>{p.data.title}<time datetime={p.data.date.toISOString()}>{displayDate(p)}</time></a>)}
+    <h2>Tags</h2>{tags.map(({tag,count}) => <a class="tag-row" href={tagUrl(tag)}><span>#</span>{tag}<small>({count})</small></a>)}
+  </aside></div>
+</Shell>
