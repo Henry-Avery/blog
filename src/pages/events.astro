@@ -1,0 +1,16 @@
+---
+import Shell from "../layouts/Shell.astro";
+import SectionIntro from "../components/SectionIntro.astro";
+import { events } from "../site";
+import { href } from "../blog";
+const upcoming = [...events].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+---
+<Shell title="Events" description="vLLM Ascend 社区活动、技术分享与交流信息">
+  <SectionIntro title="Events" description="一起交流昇腾推理的工程实践，分享部署经验和新的想法。"/>
+  <div class="section-heading"><h2>社区活动</h2><span>{upcoming.length} 场已发布</span></div>
+  {upcoming.length ? <div class="resource-grid">{upcoming.map(event => <article class="resource-card">
+    <time datetime={event.start}>{new Intl.DateTimeFormat("zh-CN", {dateStyle: "long", timeStyle: "short", timeZone: "Asia/Shanghai"}).format(new Date(event.start))}（北京时间）</time>
+    <h3>{event.title}</h3><p>{event.location}</p><p>{event.summary}</p><a class="text-link" href={event.url}>查看活动详情</a>
+  </article>)}</div> : <section class="empty-state"><span class="empty-label">暂无活动</span><h2>期待下一次相聚</h2><p>这里将发布已确认的 vLLM Ascend 社区活动。目前暂无已发布的活动安排。</p><a class="action-link" href={href("community/")}>先加入社区</a></section>}
+  <section class="callout"><h2>想分享你的实践？</h2><p>部署故事、性能分析和功能实践，都可以成为下一次交流的话题。</p><a class="text-link" href={href("contact/")}>查看交流渠道</a></section>
+</Shell>

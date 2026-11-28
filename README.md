@@ -20,4 +20,24 @@
 
 首页和文章页布局参考 2026-11-27 在 1440 与 390 像素窗口查看的 [vLLM Blog](https://vllm.ai/blog)。本站的 Astro 模板、CSS、站内搜索和导航交互为本地实现。[上游内容仓库的工作流](https://github.com/vllm-project/vllm-project.github.io/blob/5e05c5db56272045c99d26a659f388df1fd8edec/.github/workflows/vercel-preview.yml#L3-L7) 指向实际前端仓库 vllm-project/vllm_website，公开访问未取得该仓源码。两份明暗导航标志取自 [vllm-project/vllm-ascend 的文档标志目录](https://github.com/vllm-project/vllm-ascend/tree/ebaaeeec5b50a5769cf665666072a0db62df8645/docs/source/logos)，按网页展示尺寸缩小。文内数字为示例。
 
-2026-11-27 使用 Node 24.13.0、Astro 6.4.8。根路径 / 与项目子路径 /va-blog/ 各构建出 7 页，分别校验 55 处链接、锚点及资源。子路径的生产产物仅用普通静态 HTTP 服务试运行，Chrome 在 1440 和 390 像素下通过首页、文章、目录及标签深链接刷新检查。本机试跑尚未验证目标组织的 Pages 设置、GitHub 托管 runner 或实际公网地址。
+早期本地验证（2026-11-27）：使用 Node 24.13.0、Astro 6.4.8。根路径 / 与项目子路径 /va-blog/ 各构建出 7 页，分别校验 55 处链接、锚点及资源。子路径的生产产物用普通静态 HTTP 服务试运行，Chrome 在 1440 和 390 像素下通过首页、文章、目录及标签深链接刷新检查。该次早期试跑没有覆盖目标组织 Pages 设置、GitHub 托管 runner 或实际公网地址；后续部署见本文开头的演示站及发布进度链接。
+
+## 社区栏目与功能预留（2026-11-28）
+
+在本仓库基线 `f91c167fca0b5a02d9f52908bd3cfab284aaab3e` 上新增：
+
+| 入口 | 当前行为 | 后续维护位置 |
+| --- | --- | --- |
+| Events | 无已确认活动时显示空状态，有数据时展示活动时间、地点和详情链接 | `src/site.ts` 的 `events`；时间必须带时区，页面标注北京时间 |
+| Office Hours | 独立排期待公布、回放空状态、现有项目例会和上游答疑的外部入口 | `src/site.ts` 的 `sessions` 维护历史回放/Slides；首次排期确认后修改页面的下一场说明 |
+| Contact | 技术缺陷、使用交流、博客修订和投稿按已有入口分流；专属联系人未公布 | `src/pages/contact.astro` 和 `src/site.ts` |
+| Community | 项目文档、Ascend 论坛、vLLM Slack、代码贡献和投稿入口 | `src/pages/community.astro` 和 `src/site.ts` |
+| 投稿指南 | Markdown 元数据、图片、PR 与发布前核对说明 | `src/pages/contribute.astro` |
+| 文章归档 | 自动按年份列出文章，提供标签入口 | 根据原文章集合自动生成 |
+| RSS | 自动生成标题、摘要、日期、标签及稳定文章地址，可用阅读器订阅 | 根据原文章集合生成；部署时正确设置 `SITE_URL` 与 `BASE_PATH` |
+
+桌面和移动端使用同一份导航；小于 1024 像素时收进菜单，当前栏目高亮。文章归档、RSS 与投稿指南放在首页工具行及页脚，所有新页面也可直接访问。
+
+来源边界：Events、Office Hours、Contact、Community 的栏目设置借鉴 [vLLM Blog](https://vllm.ai/blog)、[Events](https://vllm.ai/events)、[Office Hours](https://vllm.ai/office-hours) 和 [Contact](https://vllm.ai/contact) 在 2026-11-28 的公开页面。没有取得其前端仓库固定源码；本站 Astro 页面、空状态、数据维护方式，以及投稿指南、归档与 RSS，均是本仓库新增实现。外部社区渠道核对自 [vllm-project/vllm-ascend@1b511fd 的 README](https://github.com/vllm-project/vllm-ascend/blob/1b511fd09850e10b20e2a1b7206cdd9f0b5f960b/README.md)。不复制上游的嘉宾、排期、合作邮箱或统计数字；当前没有新增报名、邮件订阅或在线投稿服务。博客仓库尚未开启 Issues，因此站点反馈复用 Pull Requests。
+
+本地验证：根路径 `/` 和生产子路径 `/va-blog-demo/` 各构建出 13 个 HTML 页面与一份 RSS；静态校验各通过 358 处链接、锚点与资源。Chrome 在 1440、1024、820、390、320 像素下通过新页面直达、导航、当前栏目状态、无横向溢出、搜索跳转、文章刷新及主题持久化检查；已查看桌面和手机截图。RSS 通过 XML 解析、3 条文章计数与根路径/生产子路径 URL 检查。当前样例文章和空栏目不代表正式内容已发布，真实活动、排期、回放与专属联系人仍待内容负责人提供。

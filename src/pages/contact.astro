@@ -1,0 +1,16 @@
+---
+import Shell from "../layouts/Shell.astro";
+import SectionIntro from "../components/SectionIntro.astro";
+import { channels } from "../site";
+import { href } from "../blog";
+---
+<Shell title="Contact" description="找到 vLLM Ascend 技术问题、博客反馈和社区交流的合适入口">
+  <SectionIntro title="Contact" description="选择与你的问题匹配的渠道，让反馈更容易到达合适的人。"/>
+  <div class="resource-grid">
+    <article class="resource-card"><h2>技术问题与缺陷</h2><p>部署失败、功能异常或可复现的缺陷，可先检索现有 Issue，再按项目模板反馈。</p><a class="text-link" href={channels.issues}>查看 vLLM Ascend Issues</a></article>
+    <article class="resource-card"><h2>使用交流与话题建议</h2><p>经验交流、开放问题或希望讨论的话题，可以先到 Ascend 用户论坛发起讨论。</p><a class="text-link" href={channels.forum}>前往 Ascend 论坛</a></article>
+    <article class="resource-card"><h2>博客内容与站点反馈</h2><p>本演示站的内容修订、链接问题与页面建议，可通过博客独立仓库的 Pull Request 提交。</p><a class="text-link" href={channels.source + "/pulls"}>查看博客 Pull Requests</a></article>
+    <article class="resource-card"><h2>文章投稿</h2><p>准备一篇可复核的工程文章，通过独立博客仓库提交和审阅。</p><a class="text-link" href={href("contribute/")}>阅读投稿指南</a></article>
+  </div>
+  <section class="callout"><h2>活动合作与专属联系</h2><p>专属联系人及合作邮箱尚未公布。现阶段请使用已有社区渠道交流。</p></section>
+</Shell>

@@ -1,0 +1,14 @@
+---
+import Shell from "../layouts/Shell.astro";
+import SectionIntro from "../components/SectionIntro.astro";
+import { articles, postUrl, tagUrl, displayDate } from "../blog";
+const posts = await articles();
+const years = [...new Set(posts.map(p => p.data.date.getUTCFullYear()))];
+const tags = [...new Set(posts.flatMap(p => p.data.tags))];
+---
+<Shell title="文章归档" description="按年份和主题浏览 vLLM Ascend Blog 的全部文章">
+  <SectionIntro title="文章归档" eyebrow="Archive" description={`共 ${posts.length} 篇文章，按时间和主题找到你需要的内容。`}/>
+  <nav class="topic-list" aria-label="按标签浏览">{tags.map(tag => <a href={tagUrl(tag)}>#{tag}</a>)}</nav>
+  {years.map(year => <section class="archive-year"><h2>{year}</h2><ul>{posts.filter(p => p.data.date.getUTCFullYear() === year).map(p => <li><time datetime={p.data.date.toISOString()}>{displayDate(p)}</time><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul></section>)}
+  {!posts.length && <p class="quiet-state">暂无已发布的文章。</p>}
+</Shell>
