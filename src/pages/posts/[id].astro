@@ -15,7 +15,7 @@ const {Content, headings} = await render(p);
     <div class="meta"><time datetime={p.data.date.toISOString()}>{displayDate(p, "long")}</time><span>{minutes(p)} min read</span></div>
     <div class="byline">{p.data.author}</div>
     <div class="tags">{p.data.tags.map(tag => <a href={tagUrl(tag)}>#{tag}</a>)}</div>
-    <img class="hero" src={href(p.data.cover)} width="900" height="450" alt={p.data.coverAlt}/>
+    {p.data.cover && <img class="hero" src={href(p.data.cover)} width="900" height="450" alt={p.data.coverAlt ?? ""}/>}
     <div class="prose"><Content/></div>
   </article>
   <aside class="toc" aria-label="本文目录">{headings.filter(h => h.depth === 2 || h.depth === 3).map(h => <a class:list={[{sub:h.depth === 3}]} href={"#"+h.slug}>{h.text}</a>)}</aside></div>

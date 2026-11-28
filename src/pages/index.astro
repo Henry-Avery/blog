@@ -29,7 +29,7 @@ for (const post of posts) {
         <div><h3><a href={postUrl(post)}>{post.data.title}</a></h3><p>{post.data.summary}</p>
           <div class="topics">{post.data.tags.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div>
           <div class="meta"><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time><span>{minutes(post)} 分钟阅读</span></div>
-        </div><a class="thumb" href={postUrl(post)} aria-label={post.data.title}><img src={href(post.data.cover)} alt={post.data.coverAlt}/></a>
+        </div>{post.data.cover && <a class="thumb" href={postUrl(post)} aria-label={post.data.title}><img src={href(post.data.cover)} alt={post.data.coverAlt ?? ""}/></a>}
       </article>)}</div>
       <p id="empty-results" hidden>没有匹配的文章，请调整关键词或清除筛选。</p>
       <nav class="page-controls" aria-label="文章分页" hidden><button id="prev-page">上一页</button><span id="page-label"></span><button id="next-page">下一页</button></nav>
