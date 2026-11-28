@@ -2,7 +2,7 @@
 import Shell from "../layouts/Shell.astro";
 import Card from "../components/Card.astro";
 import BlogSearch from "../components/BlogSearch.astro";
-import { articles, href, postUrl, tagUrl, displayDate } from "../blog";
+import { articles, postUrl, tagUrl, displayDate } from "../blog";
 const posts = await articles();
 const feature = posts.find(p => p.data.featured) ?? posts[0];
 const tags = [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
@@ -14,7 +14,6 @@ const tags = [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
   <div class="layout"><section aria-label="博客文章">
     {feature && <Card p={feature} featured/>}
     <div class="grid">{posts.filter(p => p.id !== feature?.id).map(p => <Card p={p}/>)}</div>
-    <nav class="blog-tools" aria-label="文章工具"><a href={href("archive/")}>浏览全部文章</a><a href={href("rss.xml")}>通过 RSS 订阅</a><a href={href("contribute/")}>分享你的实践</a></nav>
   </section>
   <aside class="sidebar">
     <h2>Recent</h2>{posts.slice(0,5).map(p => <a class="recent" href={postUrl(p)}>{p.data.title}<time datetime={p.data.date.toISOString()}>{displayDate(p)}</time></a>)}
