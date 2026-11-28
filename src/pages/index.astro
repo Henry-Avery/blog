@@ -1,22 +1,94 @@
 ---
 import Shell from "../layouts/Shell.astro";
 import Card from "../components/Card.astro";
-import BlogSearch from "../components/BlogSearch.astro";
-import { articles, postUrl, tagUrl, displayDate } from "../blog";
+import { articles, href, postUrl, minutes } from "../blog";
+import "../layouts/home.css";
+
 const posts = await articles();
-const feature = posts.find(p => p.data.featured) ?? posts[0];
-const tags = [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
-  tag, count: posts.filter(p => p.data.tags.includes(tag)).length
-})).sort((a,b) => b.count-a.count);
+const featured = posts.find(post => post.data.featured) ?? posts[0];
+const picks = posts.filter(post => post.data.featured).slice(0, 5);
+const topics = [...new Set(posts.flatMap(post => post.data.tags))];
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+const archive = new Map<string, Map<string, number>>();
+for (const post of posts) {
+  const [year, month] = isoDate(post.data.date).split("-");
+  const months = archive.get(year) ?? new Map<string, number>();
+  months.set(month, (months.get(month) ?? 0) + 1);
+  archive.set(year, months);
+}
 ---
 <Shell>
-  <section class="intro"><div><h1>Blog</h1><p>Engineering notes on serving models with Ascend NPUs, inference performance and profiling, and the latest from the vLLM Ascend community.</p></div><BlogSearch/></section>
-  <div class="layout"><section aria-label="博客文章">
-    {feature && <Card p={feature} featured/>}
-    <div class="grid">{posts.filter(p => p.id !== feature?.id).map(p => <Card p={p}/>)}</div>
+  <section class="intro"><div><h1>Blog</h1><p>昇腾推理的工程实践、性能分析与社区文章。</p></div>
+    <label class="home-search search-field"><i class="magnifier" aria-hidden="true"></i><input id="post-query" type="search" placeholder="搜索文章、主题…" aria-label="搜索文章、主题"/></label>
   </section>
-  <aside class="sidebar">
-    <h2>Recent</h2>{posts.slice(0,5).map(p => <a class="recent" href={postUrl(p)}>{p.data.title}<time datetime={p.data.date.toISOString()}>{displayDate(p)}</time></a>)}
-    <h2>Tags</h2>{tags.map(({tag,count}) => <a class="tag-row" href={tagUrl(tag)}><span>#</span>{tag}<small>({count})</small></a>)}
-  </aside></div>
+  <div class="home-columns">
+    <section aria-label="博客文章">
+      {featured && <div id="home-feature"><Card p={featured} featured/></div>}
+      <header class="list-heading"><h2 id="result-title">最新文章</h2><div><span id="result-count" aria-live="polite">{Math.max(0, posts.length - 1)} 篇</span> <button id="clear-filter" hidden>清除筛选</button></div></header>
+      <div id="post-results">{posts.map(post => <article class="post-row" hidden={post.id === featured?.id} data-featured={String(post.id === featured?.id)} data-month={isoDate(post.data.date).slice(0,7)} data-tags={JSON.stringify(post.data.tags)}>
+        <div><h3><a href={postUrl(post)}>{post.data.title}</a></h3><p>{post.data.summary}</p>
+          <div class="topics">{post.data.tags.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div>
+          <div class="meta"><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time><span>{minutes(post)} 分钟阅读</span></div>
+        </div><a class="thumb" href={postUrl(post)} aria-label={post.data.title}><img src={href(post.data.cover)} alt={post.data.coverAlt}/></a>
+      </article>)}</div>
+      <p id="empty-results" hidden>没有匹配的文章，请调整关键词或清除筛选。</p>
+      <nav class="page-controls" aria-label="文章分页" hidden><button id="prev-page">上一页</button><span id="page-label"></span><button id="next-page">下一页</button></nav>
+    </section>
+    <aside class="home-sidebar" aria-label="文章推荐与归档">
+      {picks.length > 0 && <section><h2>推荐阅读</h2><ol>{picks.map((post, index) => <li><span class="rank">{index + 1}</span><a href={postUrl(post)}>{post.data.title}</a></li>)}</ol></section>}
+      <section><h2>近期文章</h2><ul>{posts.slice(0, 5).map(post => <li><a href={postUrl(post)}>{post.data.title}</a><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time></li>)}</ul></section>
+      <section><h2>文章归档</h2>{Array.from(archive, ([year, months]) => <div class="year"><strong>{year} 年</strong><small>{[...months.values()].reduce((sum,n) => sum + n, 0)} 篇</small><div class="months">{Array.from(months, ([month, count]) => <button data-period={year + "-" + month} aria-pressed="false">{month} 月<small>{count} 篇</small></button>)}</div></div>)}</section>
+      <section><h2>文章主题</h2><div class="topics">{topics.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div></section>
+    </aside>
+  </div>
 </Shell>
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>(".post-row")].map(row => ({
+    row, tags: JSON.parse(row.dataset.tags!) as string[],
+    text: [row.querySelector("h3")?.textContent, row.querySelector("p")?.textContent, ...JSON.parse(row.dataset.tags!)].join(" ").toLowerCase()
+  }));
+  const search = document.querySelector<HTMLInputElement>("#post-query")!;
+  const topics = document.querySelectorAll<HTMLButtonElement>("[data-topic]");
+  const months = document.querySelectorAll<HTMLButtonElement>("[data-period]");
+  const reset = document.querySelector<HTMLButtonElement>("#clear-filter")!;
+  const title = document.querySelector<HTMLElement>("#result-title")!;
+  const prev = document.querySelector<HTMLButtonElement>("#prev-page")!;
+  const next = document.querySelector<HTMLButtonElement>("#next-page")!;
+  const pageSize = 5;
+  let topic = "", month = "", page = 1;
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const filtering = Boolean(query || month || topic);
+    const matches = rows.filter(({row, tags, text}) =>
+      (filtering || row.dataset.featured !== "true") && (!month || month === row.dataset.month) &&
+      (!topic || tags.includes(topic)) && text.includes(query));
+    const visible = new Set(matches.slice((page-1)*pageSize, page*pageSize));
+    rows.forEach(item => { item.row.hidden = !visible.has(item); });
+    const feature = document.querySelector<HTMLElement>("#home-feature");
+    if (feature) feature.hidden = filtering;
+    title.textContent = filtering ? ["筛选结果", month, topic].filter(Boolean).join(" · ") : "最新文章";
+    document.querySelector("#result-count")!.textContent = matches.length + " 篇";
+    document.querySelector<HTMLElement>("#empty-results")!.hidden = matches.length > 0;
+    reset.hidden = !filtering;
+    topics.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.topic === topic)));
+    months.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.period === month)));
+    const pages = Math.ceil(matches.length / pageSize);
+    document.querySelector<HTMLElement>(".page-controls")!.hidden = pages <= 1;
+    document.querySelector("#page-label")!.textContent = page + " / " + pages;
+    prev.disabled = page <= 1;
+    next.disabled = page >= pages;
+  }
+  function updateResults(scroll = false) {
+    page = 1;
+    render();
+    if (scroll) title.scrollIntoView({block: "start"});
+  }
+  topics.forEach(btn => btn.addEventListener("click", () => { topic = topic === btn.dataset.topic ? "" : btn.dataset.topic!; updateResults(true); }));
+  months.forEach(btn => btn.addEventListener("click", () => { month = month === btn.dataset.period ? "" : btn.dataset.period!; updateResults(true); }));
+  search.addEventListener("input", () => updateResults());
+  reset.addEventListener("click", () => { month = topic = search.value = ""; updateResults(); });
+  prev.addEventListener("click", () => { page--; render(); title.scrollIntoView(); });
+  next.addEventListener("click", () => { page++; render(); title.scrollIntoView(); });
+  render();
+</script>
