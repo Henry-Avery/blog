@@ -104,7 +104,7 @@ dialog::backdrop { background: #18233460 }
 .prose table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px }
 .prose th, .prose td { border: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top }
 .prose th { background: var(--soft) }
-.featured a:not(:has(.cover)) .copy { grid-column: 1 / -1 }
+.post-row:not(:has(.thumb)) > div, .featured a:not(:has(.cover)) .copy { grid-column: 1 / -1 }
 .prose p, .prose figure { margin: 16px 0 }
 .prose h2, .prose h3 { scroll-margin-top: 96px; margin: 32px 0 12px }
 .prose h2 { font-size: 24px; line-height: 32px }

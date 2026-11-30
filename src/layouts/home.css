@@ -4,16 +4,32 @@
   gap: 40px;
 }
 .home-columns > section {min-width:0}
-.home-search {width:100%;max-width:448px;position:relative;font-size:14px;color:var(--muted)}
+.intro:has(.home-search) h1 {
+  font-size:clamp(2rem, 1.65rem + 1.25vw, 2.625rem);
+  line-height:1.15;
+  letter-spacing:-.025em;
+}
+.intro:has(.home-search) {margin-bottom:clamp(24px,3vw,36px)}
+.home-columns .featured a {grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+.home-columns .featured h2 {
+  margin-top:8px;
+  font-size:clamp(1.4375rem, 1.2rem + .8vw, 1.875rem);
+  line-height:1.38;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}
+.home-columns .featured p {font-size:1rem;line-height:1.75}
+.home-columns .featured .copy {padding:clamp(20px,2vw,32px)}
+.home-columns .featured .cover {padding:16px}
+.home-search {width:min(100%,340px);position:relative}
 .home-search input {width:100%}
-.home-sidebar {display:grid;align-content:start;gap:32px;font-size:14px;line-height:20px}
-.home-sidebar section {min-width:0}
-.home-sidebar h2 {font-size:12px;font-weight:600;line-height:16px;letter-spacing:.05em;color:var(--muted);margin:0 0 12px}
+.home-sidebar {display:grid;align-content:start;gap:26px;font-size:14px;line-height:1.6}
+.home-sidebar section {border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.home-sidebar h2 {font-size:1rem;line-height:1.5;font-weight:650;margin:0 0 12px}
 .home-sidebar ul,.home-sidebar ol {list-style:none;margin:0;padding:0}
-.home-sidebar li + li {margin-top:12px}
+.home-sidebar li + li {margin-top:16px}
 .home-sidebar ol li {display:flex;gap:10px}
-.home-sidebar time,.home-sidebar small {display:block;font-size:12px;line-height:16px;color:var(--muted)}
-.home-sidebar time {margin-top:4px}
+.home-sidebar time,.home-sidebar small {display:block;font-size:12px;color:var(--muted)}
 .rank {color:var(--blue);font-weight:650}
 .year,.list-heading,.page-controls {display:flex;justify-content:space-between;align-items:center;gap:10px}
 .year {flex-wrap:wrap;margin-top:12px}
@@ -22,20 +38,30 @@
 .topics {display:flex;flex-wrap:wrap;gap:7px}
 .topics button {border:0;background:var(--soft);border-radius:4px;color:var(--muted);padding:4px 8px;font-size:13px}
 .home-columns button[aria-pressed=true] {color:var(--ink);outline:2px solid var(--blue);outline-offset:-2px}
-.list-heading {margin-bottom:16px}
-.list-heading h2 {font-size:18px;scroll-margin-top:84px}
+.list-heading {border-bottom:1px solid var(--line);padding-bottom:12px}
+.list-heading h2 {font-size:1.125rem;line-height:1.5;font-weight:650;scroll-margin-top:84px}
 .list-heading div,.page-controls {font-size:14px;color:var(--muted)}
 #clear-filter {border:0;background:transparent;color:var(--ink);text-decoration:underline}
+.post-row {display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}
+.post-row h3 {font-size:clamp(1.125rem, 1rem + .45vw, 1.375rem);line-height:1.45;font-weight:650;text-wrap:pretty;overflow-wrap:anywhere}
+.post-row p {max-width:40em;font-size:1rem;color:color-mix(in srgb,var(--ink) 26%,var(--muted));line-height:1.75;margin:8px 0 14px;overflow-wrap:anywhere}
+.post-row .meta {margin-top:12px}
+.thumb {align-self:start;display:grid;place-items:center;background:white;border:1px solid var(--line);border-radius:6px;aspect-ratio:1.6;padding:7px}
+.thumb img {width:100%;height:auto}
 .page-controls {justify-content:center;margin-top:22px}
 #empty-results {padding:32px 0;color:var(--muted)}
 @media (max-width:1023px) {
-  .home-columns {grid-template-columns:minmax(0,1fr);gap:40px}
+  .home-columns {grid-template-columns:minmax(0,1fr);gap:36px}
   .home-sidebar {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 }
-@media (min-width:640px) and (max-width:1023px) {
-  .home-search {width:clamp(13rem, calc(62.5vw - 12rem), 28rem)}
-}
 @media (max-width:639px) {
+  .home-columns .featured a {grid-template-columns:minmax(0,1fr)}
+  .home-columns .featured .cover {height:clamp(138px,38vw,184px);padding:12px}
+  .home-columns .featured p {font-size:.9375rem;line-height:1.75}
+  .home-columns .featured .copy {padding:20px}
+  .post-row {grid-template-columns:minmax(0,1fr) clamp(56px,18vw,80px);gap:12px;padding-block:20px}
+  .post-row p {font-size:.9375rem}
+  .home-search {width:100%}
   .home-sidebar {gap:20px 16px}
   .home-sidebar section:has(ul),.home-sidebar section:has(ol) {grid-column:1/-1}
   .months {grid-template-columns:repeat(2,minmax(0,1fr))}

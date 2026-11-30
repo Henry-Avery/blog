@@ -1,7 +1,7 @@
 ---
 import Shell from "../layouts/Shell.astro";
 import Card from "../components/Card.astro";
-import { articles, postUrl } from "../blog";
+import { articles, href, postUrl, minutes } from "../blog";
 import "../layouts/home.css";
 
 const posts = await articles();
@@ -24,12 +24,13 @@ for (const post of posts) {
   <div class="home-columns">
     <section aria-label="博客文章">
       {featured && <div id="home-feature"><Card p={featured} featured/></div>}
-      <header class="list-heading" hidden><h2 id="result-title">筛选结果</h2><div><span id="result-count" aria-live="polite"></span> <button id="clear-filter">清除筛选</button></div></header>
-      <div id="post-results" class="grid" aria-label="文章列表">
-        {posts.map(post => <Card p={post} hidden={post.id === featured?.id}
-          data-featured={String(post.id === featured?.id)} data-month={isoDate(post.data.date).slice(0,7)}
-          data-tags={JSON.stringify(post.data.tags)}/>)}
-      </div>
+      <header class="list-heading"><h2 id="result-title">最新文章</h2><div><span id="result-count" aria-live="polite">{Math.max(0, posts.length - 1)} 篇</span> <button id="clear-filter" hidden>清除筛选</button></div></header>
+      <div id="post-results">{posts.map(post => <article class="post-row" hidden={post.id === featured?.id} data-featured={String(post.id === featured?.id)} data-month={isoDate(post.data.date).slice(0,7)} data-tags={JSON.stringify(post.data.tags)}>
+        <div><h3><a href={postUrl(post)}>{post.data.title}</a></h3><p>{post.data.summary}</p>
+          <div class="topics">{post.data.tags.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div>
+          <div class="meta"><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time><span>{minutes(post)} 分钟阅读</span></div>
+        </div>{post.data.cover && <a class="thumb" href={postUrl(post)} aria-label={post.data.title}><img src={href(post.data.cover)} alt={post.data.coverAlt ?? ""}/></a>}
+      </article>)}</div>
       <p id="empty-results" hidden>没有匹配的文章，请调整关键词或清除筛选。</p>
       <nav class="page-controls" aria-label="文章分页" hidden><button id="prev-page">上一页</button><span id="page-label"></span><button id="next-page">下一页</button></nav>
     </section>
@@ -42,7 +43,7 @@ for (const post of posts) {
   </div>
 </Shell>
 <script>
-  const rows = [...document.querySelectorAll<HTMLElement>("#post-results .card")].map(row => ({
+  const rows = [...document.querySelectorAll<HTMLElement>(".post-row")].map(row => ({
     row, tags: JSON.parse(row.dataset.tags!) as string[],
     text: [row.querySelector("h3")?.textContent, row.querySelector("p")?.textContent, ...JSON.parse(row.dataset.tags!)].join(" ").toLowerCase()
   }));
@@ -69,7 +70,7 @@ for (const post of posts) {
     title.textContent = filtering ? ["筛选结果", month, topic].filter(Boolean).join(" · ") : "最新文章";
     document.querySelector("#result-count")!.textContent = matches.length + " 篇";
     document.querySelector<HTMLElement>("#empty-results")!.hidden = matches.length > 0;
-    document.querySelector<HTMLElement>(".list-heading")!.hidden = !filtering;
+    reset.hidden = !filtering;
     topics.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.topic === topic)));
     months.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.period === month)));
     const pages = Math.ceil(matches.length / pageSize);

@@ -1,9 +1,9 @@
 ---
 import { href, postUrl, minutes, displayDate } from "../blog";
-const { p, featured = false, ...attributes } = Astro.props;
+const { p, featured = false } = Astro.props;
 const Heading = featured ? "h2" : "h3";
 ---
-<article class:list={["card", { featured }]} {...attributes}>
+<article class:list={["card", { featured }]}>
   <a href={postUrl(p)}>
     {p.data.cover && <div class="cover"><img src={href(p.data.cover)} alt={p.data.coverAlt ?? ""} width="900" height="450"/></div>}
     <div class="copy">
