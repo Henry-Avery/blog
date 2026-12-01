@@ -1,64 +1,104 @@
 # 向 vLLM Ascend Blog 投稿
 
-文章以 Markdown 提交到 `vllm-ascend/blog:main`。从 [AgentX 示例稿](src/content/posts/agentx-kimi-serving.md) 可以看到一篇技术文章怎样组织摘要、可复用命令和来源。
+本仓库维护 vLLM Ascend 博客文章与静态站点源码，投稿目标分支为 `vllm-ascend/blog:main`。当前站点处于**正式上线前的内部筹备与预览阶段**，既有内部预览稿保留可见，尚未定稿或待定时发布的文章可通过 `draft: true` 暂存在仓库中。
 
-## 1. 在分支上准备稿件
+你可以直接复制仓库预置的 [文章模板](templates/post-template.md) 起步，或参考 [Kimi K3.1 Pro 开箱稿](src/content/posts/kimi-k31-pro-unboxing.md)、[AgentX 评测示例稿](src/content/posts/agentx-kimi-serving.md) 了解典型技术文章的结构、命令脱敏方式与参考资料引用。
 
-有仓库写入权限的作者从最新 `main` 创建主题分支。外部作者先 fork 本仓库，在自己的 fork 中创建分支。每篇稿件在 [src/content/posts/](src/content/posts/) 下使用一个独有的 Markdown 文件，例如 `prefill-latency.md`。文件名决定站点路径 `posts/prefill-latency/`；更正文章时保留文件名，原有链接就能继续使用。
-
-```markdown
----
-title: "如何测量一次请求的首 token 时延"
-summary: "沿一条流式请求解释计时起点、首块到达时间和测量单位。"
-date: 2026-12-01
-author: "作者署名"
-tags: ["性能分析"]
 ---
 
-## 测量时先固定哪些条件
+## 1. 从模板创建稿件
 
-从读者要解决的问题写起，并给出可核对的步骤或来源。
+有仓库写入权限的作者从最新 `main` 创建主题分支；外部贡献者先 fork 本仓库，再在自己的 fork 中创建分支。
+
+将 [templates/post-template.md](templates/post-template.md) 复制到 [src/content/posts/](src/content/posts/) 下，并用有意义的英文短横线名称命名（例如 `prefill-latency.md`）：
+
+```bash
+# Linux / macOS (Bash)
+cp templates/post-template.md src/content/posts/prefill-latency.md
 ```
 
-- `title`、`summary`、`date`、`author`、`tags` 为必填字段。摘要最多 240 个字符，标签至少一项。将示例日期和署名换为实际值。首页按日期倒序收录文章，未来日期也会显示；待发稿可保留在分支或草稿 PR。[字段定义](src/content.config.ts)
-- 要把稿件留在仓库待发，在 Markdown 开头的字段中添加 `draft: true`。首页、搜索、标签和归档会跳过该稿，也不会生成文章页。已经发布过的稿件改为草稿后，下一次部署会让旧文章链接返回 404。仓库中的 Markdown 仍然公开可读。
-- 在自己的分支上移除 `draft: true` 或改为 `draft: false` 即可本地预览。准备发布时，确认署名，按下方流程提交该改动；合入并部署后，文章会出现在原文件名对应的地址。未填写 `draft` 的稿件默认发布。
-- 封面可选。将文件放在 `public/images/`，元数据填写 `cover: images/prefill-latency.png` 和相应的 `coverAlt`。正文插图可与文章一起提交到 `src/content/posts/images/prefill-latency/`，用 `![请求时间线](./images/prefill-latency/timeline.png)` 引用。
-- 二、三级标题会进入文章目录。普通稿件沿用默认的 `featured: false`；需要推荐时可在 PR 中说明。多个推荐稿中最新一篇占首页头图，侧栏最多列五篇。[首页展示逻辑](src/pages/index.astro)
-- 技术稿写清适用的模型、软硬件版本与前提。引用公开结果请链接原始资料；亲测数字请注明配置、单位和统计口径；示例命令需说明读者应替换的参数。发布前检查命令、截图和日志，使用可公开的地址、示例值与数据。
+```powershell
+# Windows (PowerShell)
+Copy-Item templates/post-template.md src/content/posts/prefill-latency.md
+```
 
-## 2. 预览提交内容
+> **URL 与文件名约定**：文件名直接决定上线后的固定路径 `posts/<slug>/`（如 `posts/prefill-latency/`）。后续勘误或更新文章时请保留原文件名，避免已分享出去的链接失效。
 
-使用 Node.js 24.13.0 至 24.x，在仓库根目录运行：
+### Frontmatter 字段说明
 
-```sh
+完整校验逻辑定义在 [src/content.config.ts](src/content.config.ts)：
+
+| 字段 | 必填 | 默认值 | 说明与约束 |
+| :--- | :--- | :--- | :--- |
+| `title` | 是 | — | 文章标题 |
+| `summary` | 是 | — | 列表与搜索摘要，**最多 240 个字符** |
+| `date` | 是 | — | 发布日期（格式 `YYYY-MM-DD`）；首页按日期倒序排列，未来日期同样会展示 |
+| `author` | 是 | — | 对外展示的作者或团队署名（正式发布前请确认替换占位字样） |
+| `tags` | 是 | — | 字符串数组，至少包含 1 个主题标签（如 `["性能分析", "模型部署"]`） |
+| `draft` | 否 | `false` | 设为 `true` 时，首页、搜索、标签与归档均跳过该稿，也不会生成网页；**模板默认设为 `true` 防误发**，本地预览与正式发布时改为 `false` 或移除该行 |
+| `cover` | 否 | — | 封面图路径（文件放 `public/images/`，此处填 `images/<slug>.png`，勿带前导 `/`） |
+| `coverAlt` | 否 | — | 封面图的无障碍替代文本（配置 `cover` 时建议一并填写） |
+| `featured` | 否 | `false` | 是否推荐展示；多个推荐稿中最新一篇占据首页头图位，侧栏“推荐阅读”最多列 5 篇（需要推荐时可在 PR 中说明） |
+
+---
+
+## 2. 正文排版、图片与技术口径规范
+
+- **目录层级**：正文中的二级标题（`##`）与三级标题（`###`）会自动生成右侧悬浮目录。
+- **图片路径**：
+  - **封面图**：放入 `public/images/<slug>.png`，在 Frontmatter 中填写 `cover: "images/<slug>.png"`。
+  - **正文插图**：与文章一同提交至 `src/content/posts/images/<slug>/`，正文中用相对路径 `![说明文字](./images/<slug>/diagram.png)` 引用。
+- **站内文章互链（避免子路径断链）**：引用本博客的其他文章时，请统一使用相对路径 `../<other-slug>/`（例如 `[拆解首 token 延迟](../first-token/)`），**不要**写 `/posts/...` 或 `/blog/posts/...`，以确保根路径 `/` 与正式站 `/blog/` 子路径都能通过链接校验器。
+- **技术可复核与脱敏要求**：
+  - 写明适用的模型、权重格式、昇腾硬件型号（如 Atlas 800I A3 / 950DT）及 `vLLM` / `vLLM-Ascend` 版本前提；
+  - 区分数字性质：算账演示请注明“假设数值”，引用公开评测请链接原始出处，亲测数据请写明并行配置、输入输出长度、并发度、单位与统计口径；
+  - 提交前检查所有命令、配置、截图与日志，将内部 IP、机器名、私有路径与凭据替换为 `<PROXY_IP>`、`<LOCAL_MODEL_PATH>` 等占位符并说明替换方式。
+
+---
+
+## 3. 本地预览与生产构建校验
+
+环境要求 **Node.js 24.13.0 至 24.x**。将你正在编写的文章设为 `draft: false` 后，在仓库根目录启动开发预览：
+
+```bash
 npm ci
 npm run dev
 ```
 
-从终端给出的地址打开首页，点进新文章。确认标题、图片、代码块和目录可读。结束开发服务器后，用生产构建再核一次：
+打开终端提示的本地地址，从首页点进新文章，确认标题、摘要、表格、代码块、图片和右侧目录显示正常。
 
-```sh
+提交前请模拟正式项目站 `/blog` 子路径跑一次完整的生产构建与静态产物校验（`verify` 会逐页检查所有站内链接、图片资源和标题锚点）：
+
+```bash
+# Linux / macOS (Bash)
+BASE_PATH=/blog SITE_URL=https://vllm-ascend.github.io npm run build
+BASE_PATH=/blog SITE_URL=https://vllm-ascend.github.io npm run verify
+BASE_PATH=/blog SITE_URL=https://vllm-ascend.github.io npm run preview
+```
+
+```powershell
+# Windows (PowerShell)
+$env:BASE_PATH = "/blog"; $env:SITE_URL = "https://vllm-ascend.github.io"
 npm run build
 npm run verify
 npm run preview
 ```
 
-默认的本地预览使用根路径。需要复现正式项目站的路径时，在同一个 shell 给上述三个命令设置 `BASE_PATH=/blog` 和 `SITE_URL=https://vllm-ascend.github.io`。从首页打开文章，刷新深链接，再点标签和目录。站内资源由 `verify` 检查，文中外部参考资料需另行打开核对。
+> `npm run verify` 负责校验站内资源与锚点；正文中引用的外部文档、GitHub PR 或论文链接请手工点开核对一次。
 
-## 3. 向正式仓库发起 PR
+---
 
-把文章与所需图片提交到同一分支并推送。在 GitHub 的 **Compare & pull request** 中，确认 **base repository** 为 `vllm-ascend/blog`、**base** 为 `main`，**head** 为自己的主题分支。普通投稿只需提交源文件，构建会生成 `dist/`。
+## 4. 发起 PR、审稿预览与上线核验
 
-PR 标题写明文章主题，正文简述目标读者、要回答的问题、可预览的文章路径以及已完成的验证。若稿件含未上机执行的示例，可直接注明。审稿意见在同一分支上修订并推送，已有 PR 会自动更新。
+将文章与配套图片提交到主题分支并推送，向 `vllm-ascend/blog` 的 `main` 分支发起 Pull Request（仓库已提供 PR 模板供逐项勾选；只需提交源码文件，请勿提交 `dist/`）。
 
-## 4. 查看审稿预览与上线结果
+- **立即发布 vs. 压稿待发**：常规稿件以 `draft: false`（或省略 `draft`）合入 `main` 后会自动上线；若需要在正式官宣前先把定稿沉淀进主干，可保留 `draft: true` 合入，待发布窗口到来时再提一个移除 `draft: true` 的轻量 PR 即可（注意：已上线过的文章若改回 `draft: true`，下次部署后原网页地址将返回 404）。
 
-| 阶段 | 作者或维护者如何核验 |
-| --- | --- |
-| PR 已提交 | 打开 PR 的 **Checks**，进入 **Build and publish the blog → build**。其中依次运行依赖安装、构建和产物校验；失败时展开对应步骤查看日志。 |
-| PR 构建成功 | 进入本次 GitHub Actions 运行的摘要，在 **Artifacts** 下载 `blog-preview`，保留 7 天。将解压内容作为 `/blog/` 子目录挂到本地 HTTP 服务，或直接检出 PR 按上节预览。PR 阶段提供的是静态包。 |
-| PR 已合入 `main` | 打开该提交触发的 [Pages 工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)，确认 `build` 和 `deploy` 均成功。沿部署记录的实际地址，从首页进入文章，并刷新文章、检查标签、目录与图片。 |
-| 发布后需修订 | 从当前 `main` 新开修订 PR，保留原文章文件名。若需撤稿，先考虑已分享的链接是否要留说明，再由维护者按同一发布流程处理。 |
+| 阶段 | 作者或维护者核验方式 |
+| :--- | :--- |
+| **PR 已提交** | 查看 PR 底部 **Checks** 中的 **Build and publish the blog → build**（自动执行 `npm ci`、`build` 与 `verify`）。若失败，展开对应步骤日志定位断链或字段格式错误。 |
+| **下载 PR 静态预览包** | 进入该次 Actions 运行摘要页，在 **Artifacts** 下载 `blog-preview`（保留 7 天），按 `/blog/` 子路径挂载到本地静态 HTTP 服务查看，或直接在本地检出 PR 分支运行 `npm run preview`。 |
+| **PR 已合入 `main`** | 打开 [Pages 发布工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)，确认 `build` 与 `deploy` 均成功，随后访问线上地址从首页点进文章、刷新深链接并检查标签与目录。 |
+| **发布后勘误或撤稿** | 从最新 `main` 新开分支提修订 PR，保留原文件名以维持既有外链有效；如需下线已公开传播的文章，请先由维护者评估旧链接跳转或说明方案。 |
 
-工作流配置与站点部署设置分别见 [pages.yml](.github/workflows/pages.yml) 和 [README](README.md)。
+仓库目录结构、部署机制与正式上线前检查项见 [README.md](README.md)。
