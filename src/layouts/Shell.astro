@@ -34,7 +34,7 @@ const links = [["Docs", docs], ["Blog", href()]];
   </header>
   <dialog id="search-dialog" aria-label="搜索博客文章"><div class="dialog-row"><BlogSearch/><button class="dismiss" aria-label="关闭搜索">Esc</button></div></dialog>
   <main class="frame"><slot/></main>
-  <footer><div class="frame">vLLM Ascend Blog <span>独立站演示</span></div></footer>
+  <footer><div class="frame">vLLM Ascend Blog</div></footer>
   <script>
     const dialog = document.querySelector<HTMLDialogElement>("#search-dialog")!;
     function openSearch() {
