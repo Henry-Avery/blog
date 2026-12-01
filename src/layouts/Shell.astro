@@ -1,5 +1,6 @@
 ---
 import { existsSync } from "node:fs";
+import path from "node:path";
 import { href } from "../blog";
 import BlogSearch from "../components/BlogSearch.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
@@ -9,7 +10,7 @@ const docs = "https://docs.vllm.ai/projects/ascend/en/latest/index.html";
 const repo = "https://github.com/vllm-project/vllm-ascend";
 const links = [["Docs", docs], ["Blog", href()]];
 const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
-  existsSync(new URL("../../public/" + f, import.meta.url))
+  existsSync(path.resolve("public", f))
 );
 ---
 <!doctype html>
