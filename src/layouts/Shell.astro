@@ -1,4 +1,5 @@
 ---
+import { existsSync } from "node:fs";
 import { href } from "../blog";
 import BlogSearch from "../components/BlogSearch.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
@@ -7,12 +8,15 @@ const {title = "Blog", description = "昇腾推理的工程实践、性能分析
 const docs = "https://docs.vllm.ai/projects/ascend/en/latest/index.html";
 const repo = "https://github.com/vllm-project/vllm-ascend";
 const links = [["Docs", docs], ["Blog", href()]];
+const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
+  existsSync(new URL("../../public/" + f, import.meta.url))
+);
 ---
 <!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="description" content={description}/><title>{title} · vLLM Ascend Blog</title>
+  <meta name="description" content={description}/>{favicon && <link rel="icon" href={href(favicon)}/>}<title>{title} · vLLM Ascend Blog</title>
   <script is:inline>
     try { document.documentElement.dataset.theme = localStorage.getItem("va-blog-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch {}
   </script>
