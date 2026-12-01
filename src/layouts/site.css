@@ -114,6 +114,8 @@ dialog::backdrop { background: #18233460 }
 .va-bars i:nth-child(2) { flex:75; background:#f8a253 }
 .va-bars i:nth-child(3) { flex:10; background:#d4cd78 }
 .toc { position: sticky; top: 96px; max-height: calc(100vh - 128px); overflow: auto; align-self: start; padding-right: 16px }
+.toc h2 { margin: 0 0 12px; font-size: 1rem; line-height: 1.5 }
+.toc-trigger { display: none }
 .toc a { display: block; color: var(--muted); font-size: 13px; line-height: 18px; padding: 2px 0; margin-bottom: 4px }
 .toc a:hover { color: var(--blue) }
 .toc .sub { padding-left: 12px; border-left: 1px solid var(--line) }
@@ -125,7 +127,15 @@ footer .frame { display: flex; justify-content: space-between; align-items: cent
 footer .icon { flex: 0 0 32px; height: 32px }
 @media (max-width:1023px) {
   .layout, .articlelayout { display: block }
-  .sidebar, .toc { display: none }
+  .sidebar, .toc:not([popover]) { display: none }
+  .controls .toc-trigger { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; white-space: nowrap; color: var(--ink); background: var(--soft) }
+  .toc[popover] {
+    position: fixed; inset: 66px 12px auto auto; margin: 0;
+    width: min(22rem, calc(100% - 24px)); max-height: calc(100dvh - 82px);
+    overscroll-behavior: contain; padding: 16px; border: 1px solid var(--line);
+    border-radius: 12px; color: var(--ink); background: var(--paper); box-shadow: 0 8px 24px #15274026;
+  }
+  .toc[popover] a { padding-block: 9px; margin: 0; font-size: .9375rem; line-height: 1.5 }
   .open-search span, .open-search kbd { display: none }
 }
 @media (max-width:767px) {

@@ -7,8 +7,12 @@ export async function getStaticPaths() {
 }
 const {p} = Astro.props;
 const {Content, headings} = await render(p);
+const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
 ---
 <Shell title={p.data.title} description={p.data.summary}>
+  <Fragment slot="article-controls">
+    {sections.length > 0 && <button type="button" class="toc-trigger" popovertarget="article-toc">本文目录</button>}
+  </Fragment>
   <nav class="crumb" aria-label="返回博客"><a href={href()}>Blog</a></nav>
   <div class="articlelayout"><article class="post">
     <h1>{p.data.title}</h1>
@@ -18,5 +22,25 @@ const {Content, headings} = await render(p);
     {p.data.cover && <img class="hero" src={href(p.data.cover)} width="900" height="450" alt={p.data.coverAlt ?? ""}/>}
     <div class="prose"><Content/></div>
   </article>
-  <aside class="toc" aria-label="本文目录">{headings.filter(h => h.depth === 2 || h.depth === 3).map(h => <a class:list={[{sub:h.depth === 3}]} href={"#"+h.slug}>{h.text}</a>)}</aside></div>
+  {sections.length > 0 && <nav class="toc" id="article-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">本文目录</h2>
+    {sections.map(h => <a class:list={[{sub:h.depth === 3}]} href={"#"+h.slug}>{h.text}</a>)}
+  </nav>}</div>
 </Shell>
+<script>
+  const toc = document.getElementById("article-toc");
+  if (toc) {
+    const narrow = matchMedia("(max-width: 1023px)");
+    const syncLayout = () => toc.toggleAttribute("popover", narrow.matches);
+    syncLayout();
+    narrow.addEventListener("change", syncLayout);
+    toc.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a") && toc.matches(":popover-open")) {
+        toc.hidePopover();
+      }
+    });
+    document.querySelector(".toc-trigger")?.addEventListener("click", () => {
+      document.querySelector<HTMLButtonElement>('.mobile-menu[aria-expanded="true"]')?.click();
+    });
+  }
+</script>

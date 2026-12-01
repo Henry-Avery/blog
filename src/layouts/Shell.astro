@@ -33,6 +33,7 @@ const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
       <button class="open-search" aria-label="搜索文章" aria-haspopup="dialog"><i class="magnifier"></i><span>Search</span><kbd>⌘J</kbd></button>
       <a class="github icon" href={repo} aria-label="vLLM Ascend GitHub"><GitHubIcon/></a>
       <button class="theme icon" aria-label="切换明暗主题"><span class="light-logo">☾</span><span class="dark-logo">☀</span></button>
+      <slot name="article-controls"/>
       <button class="mobile-menu icon" aria-label="导航菜单" aria-expanded="false" aria-controls="mobile-nav">☰</button>
     </div>
   </div>
