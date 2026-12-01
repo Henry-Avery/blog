@@ -121,7 +121,8 @@ dialog::backdrop { background: #18233460 }
 .taghead a { color: var(--muted); font-size: 14px }
 .taghead h1 { margin-top: 16px }
 footer { border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
-footer .frame { display: flex; justify-content: space-between; padding-block: 24px }
+footer .frame { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 24px }
+footer .icon { flex: 0 0 32px; height: 32px }
 @media (max-width:1023px) {
   .layout, .articlelayout { display: block }
   .sidebar, .toc { display: none }
