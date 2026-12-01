@@ -21,6 +21,8 @@ tags: ["性能分析"]
 ```
 
 - `title`、`summary`、`date`、`author`、`tags` 为必填字段。摘要最多 240 个字符，标签至少一项。将示例日期和署名换为实际值。首页按日期倒序收录文章，未来日期也会显示；待发稿可保留在分支或草稿 PR。[字段定义](src/content.config.ts)
+- 要把稿件留在仓库待发，在 Markdown 开头的字段中添加 `draft: true`。首页、搜索、标签和归档会跳过该稿，也不会生成文章页。已经发布过的稿件改为草稿后，下一次部署会让旧文章链接返回 404。仓库中的 Markdown 仍然公开可读。
+- 在自己的分支上移除 `draft: true` 或改为 `draft: false` 即可本地预览。准备发布时，确认署名，按下方流程提交该改动；合入并部署后，文章会出现在原文件名对应的地址。未填写 `draft` 的稿件默认发布。
 - 封面可选。将文件放在 `public/images/`，元数据填写 `cover: images/prefill-latency.png` 和相应的 `coverAlt`。正文插图可与文章一起提交到 `src/content/posts/images/prefill-latency/`，用 `![请求时间线](./images/prefill-latency/timeline.png)` 引用。
 - 二、三级标题会进入文章目录。普通稿件沿用默认的 `featured: false`；需要推荐时可在 PR 中说明。多个推荐稿中最新一篇占首页头图，侧栏最多列五篇。[首页展示逻辑](src/pages/index.astro)
 - 技术稿写清适用的模型、软硬件版本与前提。引用公开结果请链接原始资料；亲测数字请注明配置、单位和统计口径；示例命令需说明读者应替换的参数。发布前检查命令、截图和日志，使用可公开的地址、示例值与数据。

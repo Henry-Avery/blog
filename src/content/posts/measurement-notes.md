@@ -2,6 +2,7 @@
 title: "一份可复查的推理测量记录"
 summary: "同样写着“延迟降低”，两组测量可能用了不同的输入长度或并发。保留哪些条件，才能让下一位读者看懂差异？"
 date: "2026-11-25"
+draft: true
 author: "示例稿 · 作者待填：xxx"
 tags: ["工程手记"]
 cover: "images/measurement-notes.png"

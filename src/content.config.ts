@@ -5,7 +5,8 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(), summary: z.string().max(240), date: z.coerce.date(),
     author: z.string(), tags: z.array(z.string()).min(1), cover: z.string().optional(),
-    coverAlt: z.string().optional(), featured: z.boolean().default(false)
+    coverAlt: z.string().optional(), featured: z.boolean().default(false),
+    draft: z.boolean().default(false)
   })
 });
 export const collections = { posts };

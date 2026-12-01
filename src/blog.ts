@@ -11,5 +11,6 @@ export function minutes(post: Post) {
   return Math.max(1, Math.ceil(units / 280));
 }
 export async function articles() {
-  return (await getCollection("posts")).sort((a,b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id));
+  const published = await getCollection("posts", ({data}) => !data.draft);
+  return published.sort((a,b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id));
 }

@@ -2,6 +2,7 @@
 title: 一篇文章如何抵达读者
 summary: 从一份 Markdown 稿件到一个长期有效的网页，看看博客发布里的三个环节。
 date: 2026-11-24
+draft: true
 author: "示例稿 · 作者待填：xxx"
 tags: [工程手记, 社区]
 cover: images/publishing.png
