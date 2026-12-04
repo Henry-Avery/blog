@@ -1,8 +1,8 @@
 # 向 vLLM Ascend Blog 投稿
 
-本仓库维护 vLLM Ascend 博客文章与静态站点源码，投稿目标分支为 `vllm-ascend/blog:main`。当前站点处于**正式上线前的内部筹备与预览阶段**，既有内部预览稿保留可见，尚未定稿或待定时发布的文章可通过 `draft: true` 暂存在仓库中。
+投稿目标分支为 `vllm-ascend/blog:main`。通过审稿的文章随主分支部署到[博客首页](https://vllm-ascend.github.io/blog/)。示例稿与待发稿保留 `draft: true`。草稿不会生成博客网页，但提交到公开仓库的源文件仍可被读取。
 
-你可以直接复制仓库预置的 [文章模板](templates/post-template.md) 起步，或参考 [Kimi K3.1 Pro 开箱稿](src/content/posts/kimi-k31-pro-unboxing.md)、[AgentX 评测示例稿](src/content/posts/agentx-kimi-serving.md) 了解典型技术文章的结构、命令脱敏方式与参考资料引用。
+从[文章模板](templates/post-template.md)起稿。首篇[社区资料指南](https://vllm-ascend.github.io/blog/posts/vllm-ascend-community-resources/)有表格、正文截图与外部参考资料，可对照[文章源文件](src/content/posts/vllm-ascend-community-resources.md)查看写法。
 
 ---
 
@@ -48,7 +48,7 @@ Copy-Item templates/post-template.md src/content/posts/prefill-latency.md
 - **图片路径**：
   - **封面图**：放入 `public/images/<slug>.png`，在 Frontmatter 中填写 `cover: "images/<slug>.png"`。
   - **正文插图**：与文章一同提交至 `src/content/posts/images/<slug>/`，正文中用相对路径 `![说明文字](./images/<slug>/diagram.png)` 引用。
-- **站内文章互链（避免子路径断链）**：引用本博客的其他文章时，请统一使用相对路径 `../<other-slug>/`（例如 `[拆解首 token 延迟](../first-token/)`），**不要**写 `/posts/...` 或 `/blog/posts/...`，以确保根路径 `/` 与正式站 `/blog/` 子路径都能通过链接校验器。
+- **站内文章互链（避免子路径断链）**：引用本博客的其他文章时，请统一使用相对路径 `../<other-slug>/`（例如 `[社区资料指南](../vllm-ascend-community-resources/)`），**不要**写 `/posts/...` 或 `/blog/posts/...`，以确保根路径 `/` 与正式站 `/blog/` 子路径都能通过链接校验器。
 - **技术可复核与脱敏要求**：
   - 写明适用的模型、权重格式、昇腾硬件型号（如 Atlas 800I A3 / 950DT）及 `vLLM` / `vLLM-Ascend` 版本前提；
   - 区分数字性质：算账演示请注明“假设数值”，引用公开评测请链接原始出处，亲测数据请写明并行配置、输入输出长度、并发度、单位与统计口径；
@@ -92,7 +92,7 @@ npm run preview
 
 将文章与配套图片提交到主题分支并推送，向 `vllm-ascend/blog` 的 `main` 分支发起 Pull Request（仓库已提供 PR 模板供逐项勾选；只需提交源码文件，请勿提交 `dist/`）。
 
-- **立即发布 vs. 压稿待发**：常规稿件以 `draft: false`（或省略 `draft`）合入 `main` 后会自动上线；若需要在正式官宣前先把定稿沉淀进主干，可保留 `draft: true` 合入，待发布窗口到来时再提一个移除 `draft: true` 的轻量 PR 即可（注意：已上线过的文章若改回 `draft: true`，下次部署后原网页地址将返回 404）。
+稿件可以立即发布，也可以保留在主分支待发。立即发布时设为 `draft: false` 或省略该字段，合入 `main` 且 Pages 部署成功后即可访问。待发稿保留 `draft: true`，准备发布时再提 PR 更改该字段。已上线的文章若改为草稿，下一次部署后原网址会返回 404。
 
 | 阶段 | 作者或维护者核验方式 |
 | :--- | :--- |
@@ -101,4 +101,4 @@ npm run preview
 | **PR 已合入 `main`** | 打开 [Pages 发布工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)，确认 `build` 与 `deploy` 均成功，随后访问线上地址从首页点进文章、刷新深链接并检查标签与目录。 |
 | **发布后勘误或撤稿** | 从最新 `main` 新开分支提修订 PR，保留原文件名以维持既有外链有效；如需下线已公开传播的文章，请先由维护者评估旧链接跳转或说明方案。 |
 
-仓库目录结构、部署机制与正式上线前检查项见 [README.md](README.md)。
+仓库目录结构、部署机制和日常维护检查见 [README.md](README.md)。

@@ -24,7 +24,7 @@ for (const post of posts) {
   <div class="home-columns">
     <section aria-label="博客文章">
       {featured && <div id="home-feature"><Card p={featured} featured/></div>}
-      <header class="list-heading"><h2 id="result-title">最新文章</h2><div><span id="result-count" aria-live="polite">{Math.max(0, posts.length - 1)} 篇</span> <button id="clear-filter" hidden>清除筛选</button></div></header>
+      <header class="list-heading" hidden={posts.length === 1}><h2 id="result-title">最新文章</h2><div><span id="result-count" aria-live="polite">{Math.max(0, posts.length - 1)} 篇</span> <button id="clear-filter" hidden>清除筛选</button></div></header>
       <div id="post-results">{posts.map(post => <article class="post-row" hidden={post.id === featured?.id} data-featured={String(post.id === featured?.id)} data-month={isoDate(post.data.date).slice(0,7)} data-tags={JSON.stringify(post.data.tags)}>
         <div><h3><a href={postUrl(post)}>{post.data.title}</a></h3><p>{post.data.summary}</p>
           <div class="topics">{post.data.tags.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div>
@@ -35,8 +35,8 @@ for (const post of posts) {
       <nav class="page-controls" aria-label="文章分页" hidden><button id="prev-page">上一页</button><span id="page-label"></span><button id="next-page">下一页</button></nav>
     </section>
     <aside class="home-sidebar" aria-label="文章推荐与归档">
-      {picks.length > 0 && <section><h2>推荐阅读</h2><ol>{picks.map((post, index) => <li><span class="rank">{index + 1}</span><a href={postUrl(post)}>{post.data.title}</a></li>)}</ol></section>}
-      <section><h2>近期文章</h2><ul>{posts.slice(0, 5).map(post => <li><a href={postUrl(post)}>{post.data.title}</a><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time></li>)}</ul></section>
+      {posts.length > 1 && picks.length > 0 && <section><h2>推荐阅读</h2><ol>{picks.map((post, index) => <li><span class="rank">{index + 1}</span><a href={postUrl(post)}>{post.data.title}</a></li>)}</ol></section>}
+      {posts.length > 1 && <section><h2>近期文章</h2><ul>{posts.slice(0, 5).map(post => <li><a href={postUrl(post)}>{post.data.title}</a><time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).replaceAll("-", ".")}</time></li>)}</ul></section>}
       <section><h2>文章归档</h2>{Array.from(archive, ([year, months]) => <div class="year"><strong>{year} 年</strong><small>{[...months.values()].reduce((sum,n) => sum + n, 0)} 篇</small><div class="months">{Array.from(months, ([month, count]) => <button data-period={year + "-" + month} aria-pressed="false">{month} 月<small>{count} 篇</small></button>)}</div></div>)}</section>
       <section><h2>文章主题</h2><div class="topics">{topics.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}</div></section>
     </aside>
@@ -67,9 +67,11 @@ for (const post of posts) {
     rows.forEach(item => { item.row.hidden = !visible.has(item); });
     const feature = document.querySelector<HTMLElement>("#home-feature");
     if (feature) feature.hidden = filtering;
+    const onlyFeatured = !filtering && feature !== null && matches.length === 0;
+    title.closest("header")!.hidden = onlyFeatured;
     title.textContent = filtering ? ["筛选结果", month, topic].filter(Boolean).join(" · ") : "最新文章";
     document.querySelector("#result-count")!.textContent = matches.length + " 篇";
-    document.querySelector<HTMLElement>("#empty-results")!.hidden = matches.length > 0;
+    document.querySelector<HTMLElement>("#empty-results")!.hidden = onlyFeatured || matches.length > 0;
     reset.hidden = !filtering;
     topics.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.topic === topic)));
     months.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.period === month)));
@@ -82,7 +84,7 @@ for (const post of posts) {
   function updateResults(scroll = false) {
     page = 1;
     render();
-    if (scroll) title.scrollIntoView({block: "start"});
+    if (scroll && !title.closest("[hidden]")) title.scrollIntoView({block: "start"});
   }
   topics.forEach(btn => btn.addEventListener("click", () => { topic = topic === btn.dataset.topic ? "" : btn.dataset.topic!; updateResults(true); }));
   months.forEach(btn => btn.addEventListener("click", () => { month = month === btn.dataset.period ? "" : btn.dataset.period!; updateResults(true); }));

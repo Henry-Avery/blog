@@ -5,6 +5,7 @@ date: 2026-12-04
 author: "李倩"
 tags: ["社区指南", "模型部署"]
 draft: false
+featured: true
 ---
 
 <figure style="max-width: 484px; margin-inline: auto">

@@ -38,6 +38,6 @@ curl -fsS "$PROXY_URL/v1/models"
 
 ## 小结与延伸阅读
 
-收束核心结论与适用边界，附上源码、PR 或相关文档链接。如需引用站内其他博客文章，请使用相对路径 `../<other-slug>/`（例如 [拆解首 token 延迟](../first-token/)），以同时兼容本地根路径与线上 `/blog/` 子路径构建校验。
+收束核心结论与适用边界，附上源码、PR 或相关文档链接。如需引用站内其他博客文章，请使用相对路径 `../<other-slug>/`（例如 [vLLM Ascend 社区资料指南](../vllm-ascend-community-resources/)），以同时兼容本地根路径与线上 `/blog/` 子路径构建校验。
 
 [doc]: https://docs.vllm.ai/projects/ascend/en/latest/index.html

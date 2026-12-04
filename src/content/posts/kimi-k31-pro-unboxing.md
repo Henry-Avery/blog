@@ -2,6 +2,7 @@
 title: "在昇腾上开箱 Kimi K3.1 Pro：从混合稀疏架构到 8 机 PD 分离上线"
 summary: "总参数 2.8T、支持 1M 上下文的 Kimi K3.1 Pro 如何跑在昇腾集群上？本文基于 vLLM-Ascend 0.30.0，拆解其 69+24 层混合稀疏架构、Atlas 800I A3 与 950DT 的 4P4D 非对称部署逻辑及全链路开箱验证。"
 date: 2026-11-30
+draft: true
 author: "vLLM Ascend 团队"
 tags: ["Kimi K3.1 Pro", "模型部署", "稀疏注意力"]
 featured: false

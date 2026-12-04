@@ -2,11 +2,12 @@
 title: "从排队到预填充：拆解 vLLM Ascend 推理请求的首 token 延迟"
 summary: "一次请求要等 120 毫秒才拿到首个 token。如果预填充耗时缩短 20%，用户能少等多久？本文沿着一条请求穿过 vLLM Ascend 的三个阶段算清这笔账，再把服务端指标、客户端观测与调优抓手对齐。"
 date: "2026-11-26"
+draft: true
 author: "vLLM Ascend 团队"
 tags: ["性能分析", "工程手记"]
 cover: "images/first-token.png"
 coverAlt: "请求的排队、预填充与输出时间示意"
-featured: true
+featured: false
 ---
 
 一次请求要等 120 毫秒才拿到首个 token。如果通过算子优化把预填充（Prefill）耗时缩短 20%，用户能少等多久？
