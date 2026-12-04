@@ -2,11 +2,11 @@
 
 本仓库维护 vLLM Ascend 博客的文章内容、静态资源与 Astro 站点模板。主分支 `main` 的更新由 GitHub Actions 自动构建、校验并发布至 GitHub Pages。
 
-- **线上预览地址**：https://vllm-ascend.github.io/blog/
+- [博客首页](https://vllm-ascend.github.io/blog/) · [首篇文章《vLLM Ascend 社区资料：从入门到生产，这份指南请收好》](https://vllm-ascend.github.io/blog/posts/vllm-ascend-community-resources/)
 - **如何写稿与提 PR**：[投稿指南（CONTRIBUTING.md）](CONTRIBUTING.md) · [文章起步模板](templates/post-template.md)
 - **CI 与发布记录**：[Build and publish the blog 工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)
 
-> **当前阶段说明（筹备与内部预览期）**：站点目前尚未正式对外官宣导流，线上保留部分内部预览稿以便核对版式与阅读体验。正式对外上线并接入主文档导航前，请维护者按下方[正式上线前核对清单](#正式上线前核对清单)逐项确认。
+> 李倩的社区资料指南是博客正式首发文章。此前用于试排和联调的示例稿保留在仓库中，标记为 `draft: true` 后不生成网页。后续文章按[投稿指南](CONTRIBUTING.md)提交。
 
 ---
 
@@ -62,15 +62,15 @@ npm run preview    # 预览构建后的静态站点
    - [src/layouts/Shell.astro](src/layouts/Shell.astro) 在构建时按 `favicon.svg` → `favicon.png` → `favicon.ico` 的优先级自动检测 `public/` 目录；将透明底图标文件放入 `public/favicon.png`（或 `favicon.svg`）提交即可自动生效并通过资源校验。
 4. **回退与撤稿**：
    - 需要回滚模板或撤回变更时，在 `main` 上 revert 对应提交即可触发重建发布。
-   - 若文章链接已对外公开分享，修订时请保留原 Markdown 文件名以维持 URL 稳定。`vllm-project/vllm-ascend` 主文档仓仅提供外部导航入口，与本博客仓独立部署、互不阻塞。
+   - 若文章链接已对外公开分享，修订时请保留原 Markdown 文件名以维持 URL 稳定。博客与 `vllm-project/vllm-ascend` 主文档独立部署。主文档的导航变更在其仓库单独提交。
 
 ---
 
-## 正式上线前核对清单
+## 发布与维护检查
 
-对外公布博客地址或在 `vllm-project/vllm-ascend` 文档导航栏挂接入口前，建议维护者完成以下收口检查：
+发布文章或调整站点配置时，维护者可按变更范围核对以下项目。
 
-- [ ] **稿件与署名核查**：逐篇检查 `src/content/posts/` 下未标 `draft: true` 的公开文章，将内部预览期的占位署名（如 `author: "示例稿"`）替换为正式作者或团队署名；仅供排版的示例稿确认保留 `draft: true`。
+- [ ] 核对本次发布的标题、作者署名和文章链接。示例稿和待发稿应保留 `draft: true`，首页、搜索和标签页应仅收录已发布的文章。
 - [ ] **品牌与标签页图标**：确认透明底 `public/favicon.png`（或 `favicon.svg`）已放入仓库，页眉明暗 Logo、顶部 `Docs` / `GitHub` 外链及页脚版权信息符合社区规范。
 - [ ] **分支保护规则**：在仓库 `Settings → Rules → Rulesets`（或 `Branches`）中保护 `main` 分支——禁止强推与删除、要求通过 PR 合入，并将 **`build`** 设为必过状态检查（Required status check）。
 - [ ] **外部投稿策略**：在 `Settings → Actions → General` 中确认外部贡献者 Fork PR 工作流策略设为 *Require approval for first-time contributors*。
