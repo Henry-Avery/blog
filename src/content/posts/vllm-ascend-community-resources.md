@@ -7,7 +7,11 @@ tags: ["社区指南", "模型部署"]
 draft: false
 ---
 
+<figure style="max-width: 484px; margin-inline: auto">
+
 ![vLLM 与昇腾 Ascend 标志](./images/vllm-ascend-community-resources/vllm-ascend.png)
+
+</figure>
 
 <p>本文不讲"vLLM Ascend 是什么"，只讲一件事：<strong>社区资料在哪、怎么找、长什么样</strong>。 从资料总览，到近半年资料体系内容演进与亮点，再到最新模型教程，帮你三分钟摸清这座资料库。</p>
 
@@ -45,7 +49,18 @@ draft: false
   - User Guide → Feature Guide（30+ 项特性指南）+ DeepWiki
   - Developer Guide（设计文档/评测/调优）+ DeepWiki
 
-![vLLM Ascend 文档站导航](./images/vllm-ascend-community-resources/documentation-navigation.png)
+<figure style="max-width: 548px; position: relative">
+
+![文档站导航，红框标出 Getting Started、User Guide、Developer Guide 和 Community](./images/vllm-ascend-community-resources/documentation-navigation.png)
+
+<svg aria-hidden="true" viewBox="0 0 548 97" fill="none" stroke="#c00000" stroke-width="1.33" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+  <rect x="81.13" y="55.56" width="117.50" height="36.10" />
+  <rect x="203.33" y="55.57" width="97.54" height="36.10" />
+  <rect x="309.27" y="55.57" width="127.49" height="36.10" />
+  <rect x="448.27" y="55.50" width="93.70" height="36.10" />
+</svg>
+
+</figure>
 
 ## 内容演进与资料亮点
 
@@ -86,7 +101,11 @@ draft: false
 
 <p>亮点：升级或回退时，对应版本的文档与代码严格一致，不会出现"文档写的是新版、你跑的是旧版"的错位。主线 main 持续对齐 vLLM main，预览文档：<a href="https://docs.vllm.ai/projects/ascend/en/latest/">https://docs.vllm.ai/projects/ascend/en/latest/</a></p>
 
+<figure style="max-width: 511px; margin-inline: auto">
+
 ![历史版本节奏示例（v0.14 至 v0.19）](./images/vllm-ascend-community-resources/release-timeline.png)
+
+</figure>
 
 ### 2. Model Tutorials（模型教程） 独立成区，扩至 55+ 篇
 
@@ -115,7 +134,11 @@ draft: false
 
 亮点：不是散乱的模型列表，而是结构化的 模型 × 特性 × 硬件 矩阵。你的卡（A2/A3/300I Duo/950 DT&PR）+ 想跑的模型 + 想用的特性（EP/LoRA/量化…）能否组合，查表即知，省掉大量试错。
 
+<figure style="max-width: 415px; margin-inline: auto">
+
 ![模型支持矩阵页面](./images/vllm-ascend-community-resources/model-support-matrix.png)
+
+</figure>
 
 ### 5. DeepWiki 深度知识库上线
 
@@ -126,7 +149,11 @@ draft: false
 
 <p>亮点：定位为"官方文档管快速上手，DeepWiki 管深度理解"——它把核心架构设计、关键源码走读、技术决策背景都沉淀下来——做性能调优或二次开发时，这里比 Issue 区高效得多。</p>
 
+<figure style="max-width: 535px; margin-inline: auto">
+
 ![vLLM Ascend 的 DeepWiki Overview 页面](./images/vllm-ascend-community-resources/deepwiki-overview.png)
+
+</figure>
 
 ### 6. release notes fragments 变更可追溯
 
@@ -137,7 +164,11 @@ draft: false
 
 <p>亮点：每个用户可见变更都有对应 fragment，分类明确（feature/breaking/performance/bugfix/documentation…）。升级时看 release notes 就知道"这次变了什么、我要不要动"，不用翻几百条 commit。</p>
 
+<figure style="max-width: 554px; margin-inline: auto">
+
 ![v0.30.0 Release Notes 页面](./images/vllm-ascend-community-resources/release-notes.png)
+
+</figure>
 
 ## 模型教程资料库（重头戏）
 
@@ -163,7 +194,11 @@ draft: false
 
 每篇教程通常含：硬件/软件前置、权重获取、启动命令、推荐并行策略、性能调优建议及精度数据。像 DeepSeek-V4.x、GLM-5.2/5.3、Kimi-K3、Qwen3.8 等大参数 MoE，都有专门的并行与显存配置指引。
 
+<figure style="max-width: 544px">
+
 ![DeepSeek-V4-Flash 模型教程页面](./images/vllm-ascend-community-resources/deepseek-v4-flash-tutorial.png)
+
+</figure>
 
 ### 预告：往主社区 recipes 迁移
 
