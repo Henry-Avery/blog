@@ -50,7 +50,7 @@ featured: true
   - User Guide → Feature Guide（30+ 项特性指南）+ DeepWiki
   - Developer Guide（设计文档/评测/调优）+ DeepWiki
 
-<figure style="max-width: 548px; position: relative">
+<figure style="max-width: 548px; margin-inline: auto; position: relative">
 
 ![文档站导航，红框标出 Getting Started、User Guide、Developer Guide 和 Community](./images/vllm-ascend-community-resources/documentation-navigation.png)
 
@@ -195,7 +195,7 @@ featured: true
 
 每篇教程通常含：硬件/软件前置、权重获取、启动命令、推荐并行策略、性能调优建议及精度数据。像 DeepSeek-V4.x、GLM-5.2/5.3、Kimi-K3、Qwen3.8 等大参数 MoE，都有专门的并行与显存配置指引。
 
-<figure style="max-width: 544px">
+<figure style="max-width: 544px; margin-inline: auto">
 
 ![DeepSeek-V4-Flash 模型教程页面](./images/vllm-ascend-community-resources/deepseek-v4-flash-tutorial.png)
 
