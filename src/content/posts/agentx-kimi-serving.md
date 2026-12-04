@@ -2,6 +2,7 @@
 title: "用 AgentX 测昇腾 Kimi：同一个 Agent 回来时，还要等多久？"
 summary: "从一次工具调用后的续轮请求出发，理解 AgentX 如何回放编码会话。以 Kimi K3.1 Pro 为例，配置一次 1M 上下文压测，并结合首 token 时延、交互速度与缓存命中解读结果。"
 date: 2026-12-01
+draft: true
 author: "示例稿"
 tags: ["AgentX", "Kimi K3.1 Pro", "性能分析"]
 ---

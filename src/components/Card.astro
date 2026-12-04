@@ -7,7 +7,7 @@ const Heading = featured ? "h2" : "h3";
   <a href={postUrl(p)}>
     {p.data.cover && <div class="cover"><img src={href(p.data.cover)} alt={p.data.coverAlt ?? ""} width="900" height="450"/></div>}
     <div class="copy">
-      {featured && <span class="featured-label">Featured</span>}
+      {featured && <span class="featured-label">{p.data.featured ? "置顶" : "最新文章"}</span>}
       <Heading>{p.data.title}</Heading>
       <div class="meta"><time datetime={p.data.date.toISOString()}>{displayDate(p)}</time><span>·</span><span>{minutes(p)} min read</span></div>
       <p>{p.data.summary}</p>
