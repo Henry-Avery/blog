@@ -92,6 +92,8 @@ npm run preview
 
 将文章与配套图片提交到主题分支并推送，向 `vllm-ascend/blog` 的 `main` 分支发起 Pull Request（仓库已提供 PR 模板供逐项勾选；只需提交源码文件，请勿提交 `dist/`）。
 
+只验证投稿流程时，使用 GitHub Draft PR，验收构建产物后关闭。操作步骤和交接模板见[投稿联调与 Agent 接入](docs/submission-workflow.md)。
+
 - **立即发布 vs. 压稿待发**：常规稿件以 `draft: false`（或省略 `draft`）合入 `main` 后会自动上线；若需要在正式官宣前先把定稿沉淀进主干，可保留 `draft: true` 合入，待发布窗口到来时再提一个移除 `draft: true` 的轻量 PR 即可（注意：已上线过的文章若改回 `draft: true`，下次部署后原网页地址将返回 404）。
 
 | 阶段 | 作者或维护者核验方式 |

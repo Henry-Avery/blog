@@ -4,6 +4,7 @@
 
 - **线上预览地址**：https://vllm-ascend.github.io/blog/
 - **如何写稿与提 PR**：[投稿指南（CONTRIBUTING.md）](CONTRIBUTING.md) · [文章起步模板](templates/post-template.md)
+- [投稿联调与 Agent 接入](docs/submission-workflow.md) · [Agent 指引](AGENTS.md)
 - **CI 与发布记录**：[Build and publish the blog 工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)
 
 > **当前阶段说明（筹备与内部预览期）**：站点目前尚未正式对外官宣导流，线上保留部分内部预览稿以便核对版式与阅读体验。正式对外上线并接入主文档导航前，请维护者按下方[正式上线前核对清单](#正式上线前核对清单)逐项确认。

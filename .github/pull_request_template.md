@@ -2,7 +2,12 @@
 
 - **目标读者与问题**：
 - **文章路径**：`posts/<slug>/`
-- **发布状态**：[ ] 立即发布（`draft: false` 或未设置） / [ ] 暂存草稿待发（`draft: true`）
+
+选择发布用途。
+
+- [ ] 立即发布（`draft: false` 或未设置）
+- [ ] 暂存草稿待发（`draft: true`）
+- [ ] 仅做投稿联调。创建 Draft PR 并在验收后关闭。 [投稿联调指南](https://github.com/vllm-ascend/blog/blob/main/docs/submission-workflow.md#验收联调-pr)
 
 ## 提交前核对
 
