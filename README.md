@@ -56,7 +56,7 @@ npm run preview    # 预览构建后的静态站点
 
 1. **自动构建与发布**：
    - `pull_request` 事件仅运行 `build` 任务（执行依赖安装、静态构建与 `npm run verify`），并上传保留 7 天的 `blog-preview` 静态产物包，不触发线上部署。
-   - 合入 `main` 分支（`push`）或手动触发 `workflow_dispatch` 时，在校验通过后自动将同一份 `dist/` 发布至 `github-pages` 环境。
+   - 合入 `main` 分支（`push`）或手动触发 `workflow_dispatch` 时，在校验通过后自动将同一份 `dist/` 发布至 `github-pages` 环境；若已在仓库 `Settings → Secrets and variables → Actions` 中配置 `RTD_API_TOKEN`（拥有 `vllm-ascend` / `vllm-ascend-cn` Read the Docs 构建权限的 API Token），工作流会同时自动触发文档站的 Read the Docs 重构建，将最新文章同步上线至 `https://docs.vllm.ai/projects/ascend/en/latest/blog/` 与 `/zh-cn/latest/blog/`。
 2. **路径、Read the Docs 子项目与自定义域名切换**：
    - **Read the Docs 子项目部署（`docs.vllm.ai`）**：仓库内置 `.readthedocs.yaml` 与 `scripts/rtd-build.mjs`，构建时自动从 `READTHEDOCS_CANONICAL_URL` 解析 `SITE_URL` 与 `BASE_PATH`（挂载前单版本预览与挂载后 `/projects/<alias>` 子路径均可自适应并通过 `verify` 校验）。在 Read the Docs 项目后台建议将 `Versioning → URL versioning scheme` 设为 `Single version without translations`，并在 `Addons` 中关闭 `Flyout menu`。
    - **GitHub Pages 部署**：当前默认按组织项目站路径发布（`SITE_URL=https://vllm-ascend.github.io`，`BASE_PATH=/blog`）。

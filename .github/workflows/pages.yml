@@ -48,3 +48,24 @@ jobs:
       - name: Publish
         id: publish
         uses: actions/deploy-pages@v5
+  notify-readthedocs:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      RTD_API_TOKEN: ${{ secrets.RTD_API_TOKEN }}
+      RTD_PROJECTS: ${{ vars.RTD_PROJECTS || 'vllm-ascend vllm-ascend-cn' }}
+    steps:
+      - name: Trigger Read the Docs rebuild
+        run: |
+          if [ -z "${RTD_API_TOKEN}" ]; then
+            echo "RTD_API_TOKEN secret is not configured yet; skipping Read the Docs trigger."
+            exit 0
+          fi
+          for project in ${RTD_PROJECTS}; do
+            echo "Triggering Read the Docs build for ${project} (latest)..."
+            curl -fsSL -X POST \
+              -H "Authorization: Token ${RTD_API_TOKEN}" \
+              "https://app.readthedocs.org/api/v3/projects/${project}/versions/latest/builds/"
+            echo ""
+          done
