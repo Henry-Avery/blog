@@ -16,12 +16,14 @@
 ├── .github/
 │   ├── pull_request_template.md   # 投稿 PR 自检清单
 │   └── workflows/pages.yml        # PR 构建校验与 main 自动部署工作流
+├── .readthedocs.yaml              # Read the Docs 构建配置（支持挂载至 docs.vllm.ai 子项目）
 ├── public/
 │   ├── favicon.(svg|png|ico)      # 浏览器标签页图标（放入后由 Shell.astro 自动识别挂载）
 │   └── images/                    # 导航栏明暗 Logo 与文章封面图
 ├── scripts/
 │   ├── clean-generated-pages.mjs  # 构建前清理已下线/改草稿的历史静态页
-│   └── check-dist.mjs             # 产物级站内链接、图片资源与标题锚点校验器
+│   ├── check-dist.mjs             # 产物级站内链接、图片资源与标题锚点校验器
+│   └── rtd-build.mjs              # Read the Docs 构建入口（自动解析子项目路径并校验发布）
 ├── src/
 │   ├── content.config.ts          # 文章 Frontmatter Schema 定义
 │   ├── content/posts/             # 博客 Markdown 正文（draft: true 的稿件不参与生成）
@@ -55,8 +57,9 @@ npm run preview    # 预览构建后的静态站点
 1. **自动构建与发布**：
    - `pull_request` 事件仅运行 `build` 任务（执行依赖安装、静态构建与 `npm run verify`），并上传保留 7 天的 `blog-preview` 静态产物包，不触发线上部署。
    - 合入 `main` 分支（`push`）或手动触发 `workflow_dispatch` 时，在校验通过后自动将同一份 `dist/` 发布至 `github-pages` 环境。
-2. **路径与自定义域名切换**：
-   - 当前默认按组织项目站路径发布（`SITE_URL=https://vllm-ascend.github.io`，`BASE_PATH=/blog`）。
+2. **路径、Read the Docs 子项目与自定义域名切换**：
+   - **Read the Docs 子项目部署（`docs.vllm.ai`）**：仓库内置 `.readthedocs.yaml` 与 `scripts/rtd-build.mjs`，构建时自动从 `READTHEDOCS_CANONICAL_URL` 解析 `SITE_URL` 与 `BASE_PATH`（挂载前单版本预览与挂载后 `/projects/<alias>` 子路径均可自适应并通过 `verify` 校验）。在 Read the Docs 项目后台建议将 `Versioning → URL versioning scheme` 设为 `Single version without translations`，并在 `Addons` 中关闭 `Flyout menu`。
+   - **GitHub Pages 部署**：当前默认按组织项目站路径发布（`SITE_URL=https://vllm-ascend.github.io`，`BASE_PATH=/blog`）。
    - 若后续切换至独立域名，可在仓库 `Settings → Secrets and variables → Actions → Variables` 中配置 `BLOG_SITE_URL=https://你的域名` 与 `BLOG_BASE_PATH=/`，并在 Pages 设置与 DNS 服务商处完成域名绑定及 HTTPS 强制跳转。
 3. **浏览器标签页图标（Favicon）**：
    - [src/layouts/Shell.astro](src/layouts/Shell.astro) 在构建时按 `favicon.svg` → `favicon.png` → `favicon.ico` 的优先级自动检测 `public/` 目录；将透明底图标文件放入 `public/favicon.png`（或 `favicon.svg`）提交即可自动生效并通过资源校验。
