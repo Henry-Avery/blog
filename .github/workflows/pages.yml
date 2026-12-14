@@ -14,19 +14,37 @@ jobs:
       SITE_URL: ${{ vars.BLOG_SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # Include the base parent of the PR test merge.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: npm run verify
+      - name: Build a separate review copy with the changed drafts
+        if: github.event_name == 'pull_request'
+        env:
+          REVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npm run review -- --pr
       - uses: actions/upload-artifact@v4
+        id: preview
         if: github.event_name == 'pull_request'
         with:
           name: blog-preview
-          path: dist/
+          path: dist-review/
+          if-no-files-found: error
           retention-days: 7
+      - name: Link to this revision's preview
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.artifact-url }}
+        run: |
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "[下载 blog-preview]($PREVIEW_URL)（需登录 GitHub，保留 7 天）。完整解压后，用浏览器打开根目录的 \`index.html\`。" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -59,7 +77,7 @@ jobs:
       - name: Trigger Read the Docs rebuild
         run: |
           if [ -z "${RTD_API_TOKEN}" ]; then
-            echo "RTD_API_TOKEN secret is not configured yet; skipping Read the Docs trigger."
+            echo "未配置 RTD_API_TOKEN，已跳过 Read the Docs 构建通知。" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           for project in ${RTD_PROJECTS}; do
@@ -69,3 +87,4 @@ jobs:
               "https://app.readthedocs.org/api/v3/projects/${project}/versions/latest/builds/"
             echo ""
           done
+          echo "已请求 Read the Docs 重建。请在文档站核对构建结果。" >> "$GITHUB_STEP_SUMMARY"
