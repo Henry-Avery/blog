@@ -21,12 +21,13 @@
 │   ├── favicon.(svg|png|ico)      # 浏览器标签页图标（放入后由 Shell.astro 自动识别挂载）
 │   └── images/                    # 导航栏明暗 Logo 与文章封面图
 ├── scripts/
+│   ├── review.mjs                 # 单独生成可解压后直接打开的审稿站点
 │   ├── clean-generated-pages.mjs  # 构建前清理已下线/改草稿的历史静态页
 │   ├── check-dist.mjs             # 产物级站内链接、图片资源与标题锚点校验器
 │   └── rtd-build.mjs              # Read the Docs 构建入口（自动解析子项目路径并校验发布）
 ├── src/
 │   ├── content.config.ts          # 文章 Frontmatter Schema 定义
-│   ├── content/posts/             # 博客 Markdown 正文（draft: true 的稿件不参与生成）
+│   ├── content/posts/             # 博客 Markdown 正文（正式构建跳过草稿）
 │   ├── components/                # 搜索弹窗、文章卡片与图标组件
 │   ├── layouts/                   # 全站外框（Shell.astro）与明暗主题样式
 │   └── pages/                     # 首页、文章详情页与标签聚合页路由
@@ -42,6 +43,8 @@
 
 ```bash
 npm ci
+npm test           # 检查稿件选择、离线链接和草稿隔离
+npm run review -- first-token  # 以已有示例稿为例，打开 dist-review/index.html 查看
 npm run dev        # 启动本地热更新预览
 npm run build      # 生成静态产物至 dist/
 npm run verify     # 校验 dist/ 内所有站内链接、资源文件与目录锚点
@@ -55,8 +58,9 @@ npm run preview    # 预览构建后的静态站点
 ## 部署与运维说明
 
 1. **自动构建与发布**：
-   - `pull_request` 事件仅运行 `build` 任务（执行依赖安装、静态构建与 `npm run verify`），并上传保留 7 天的 `blog-preview` 静态产物包，不触发线上部署。
-   - 合入 `main` 分支（`push`）或手动触发 `workflow_dispatch` 时，在校验通过后自动将同一份 `dist/` 发布至 `github-pages` 环境；若已在仓库 `Settings → Secrets and variables → Actions` 中配置 `RTD_API_TOKEN`（拥有 `vllm-ascend` / `vllm-ascend-cn` Read the Docs 构建权限的 API Token），工作流会同时自动触发文档站的 Read the Docs 重构建，将最新文章同步上线至 `https://docs.vllm.ai/projects/ascend/en/latest/blog/` 与 `/zh-cn/latest/blog/`。
+   - PR 的 `build` 任务先测试并校验正式产物 `dist/`，再单独构建 `dist-review/`，其中包含本次修改的草稿。登录 GitHub 后可从 Actions 运行摘要下载 `blog-preview`（保留 7 天），完整解压并打开 `index.html`。PR 工作流只有仓库读取权限，不部署网站。
+   - 合入 `main` 或在 `main` 手动运行工作流时，校验成功后仅将 `dist/` 发布至 GitHub Pages。请核对 `deploy` 任务结果与[正式站](https://vllm-ascend.github.io/blog/)的文章地址。
+   - `notify-readthedocs` 独立通知文档站重建。配置 `RTD_API_TOKEN` 后，工作流请求 `RTD_PROJECTS` 指定项目的 `latest` 构建（默认 `vllm-ascend vllm-ascend-cn`）。缺少令牌时摘要会显示已跳过。请求成功后，文档站的构建结果和导航仍需分别核对。
 2. **路径、Read the Docs 子项目与自定义域名切换**：
    - **Read the Docs 子项目部署（`docs.vllm.ai`）**：仓库内置 `.readthedocs.yaml` 与 `scripts/rtd-build.mjs`，构建时自动从 `READTHEDOCS_CANONICAL_URL` 解析 `SITE_URL` 与 `BASE_PATH`（挂载前单版本预览与挂载后 `/projects/<alias>` 子路径均可自适应并通过 `verify` 校验）。在 Read the Docs 项目后台建议将 `Versioning → URL versioning scheme` 设为 `Single version without translations`，并在 `Addons` 中关闭 `Flyout menu`。
    - **GitHub Pages 部署**：当前默认按组织项目站路径发布（`SITE_URL=https://vllm-ascend.github.io`，`BASE_PATH=/blog`）。

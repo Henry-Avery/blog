@@ -1,7 +1,8 @@
 ---
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { href } from "../blog";
+import { href, review } from "../blog";
+import ReviewNotice from "../components/ReviewNotice.astro";
 import BlogSearch from "../components/BlogSearch.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
 import "./site.css";
@@ -16,6 +17,7 @@ const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  {review && <meta name="robots" content="noindex, nofollow"/>}
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="description" content={description}/>{favicon && <link rel="icon" href={href(favicon)}/>}<title>{title} · vLLM Ascend Blog</title>
   <script is:inline>
@@ -40,7 +42,7 @@ const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
   <nav id="mobile-nav" hidden aria-label="移动端导航">{links.map(([name,url]) => <a href={url}>{name}</a>)}<a href={repo}>GitHub</a></nav>
   </header>
   <dialog id="search-dialog" aria-label="搜索博客文章"><div class="dialog-row"><BlogSearch/><button class="dismiss" aria-label="关闭搜索">Esc</button></div></dialog>
-  <main class="frame"><slot/></main>
+  <main class="frame">{review && <ReviewNotice {...review}/>}<slot/></main>
   <footer>
     <div class="frame">
       <span>© {new Date().getUTCFullYear()} vLLM Ascend · All rights reserved.</span>

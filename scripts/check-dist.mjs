@@ -1,31 +1,62 @@
-import {readdir, readFile, stat} from "node:fs/promises";
+import { glob, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-const root = path.resolve("dist");
-const base = (process.env.BASE_PATH || "/").replace(/\/$/, "") + "/";
+import { parse, serialize } from "parse5";
+
 const origin = "https://example.invalid";
-let links = 0;
-async function walk(dir) {
-  for (const file of await readdir(dir, {withFileTypes:true})) {
-    const entry = path.join(dir,file.name);
-    if (file.isDirectory()) {await walk(entry);continue;}
-    if (!entry.endsWith(".html")) continue;
-    const page = base + path.relative(root,entry).split(path.sep).join("/");
-    const html = await readFile(entry,"utf8");
-    for (const [,raw] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-      const url = new URL(raw, origin + page);
-      if (url.origin !== origin) continue;
-      const pathname = decodeURIComponent(url.pathname);
-      if (!pathname.startsWith(base)) throw Error(page + " links outside site: " + raw);
-      let target = path.join(root,pathname.slice(base.length));
-      if ((await stat(target)).isDirectory()) target = path.join(target,"index.html");
-      if (!(await stat(target)).isFile()) throw Error("Missing " + target);
-      if (url.hash && target.endsWith(".html")) {
-        const id = decodeURIComponent(url.hash.slice(1));
-        if (!(await readFile(target,"utf8")).includes('id="' + id + '"')) throw Error("Missing anchor " + raw);
-      }
-      links++;
-    }
-  }
+
+function* elements(node) {
+  if (node.attrs) yield node;
+  for (const child of node.childNodes ?? []) yield* elements(child);
 }
-await walk(root);
-console.log("Validated local links, anchors and resources:",links,"at",base);
+
+// Validate the deployed URLs first. Only rewrite the disposable review copy.
+export async function verify(dir, { portable = false, base = process.env.BASE_PATH || "/" } = {}) {
+  const root = path.resolve(dir);
+  const prefix = base.replace(/\/+$/, "") + "/";
+  const anchors = new Map();
+  const fragments = [];
+  let links = 0;
+  for await (const file of glob("**/*.html", { cwd: root })) {
+    const entry = path.join(root, file);
+    const page = prefix + file.split(path.sep).join("/");
+    const document = parse(await readFile(entry, "utf8"));
+    const ids = new Set();
+    anchors.set(entry, ids);
+    for (const { attrs } of elements(document)) {
+      for (const attr of attrs) {
+        const raw = attr.value;
+        if (attr.name === "id") ids.add(raw);
+        if (attr.name !== "src" && attr.name !== "href") continue;
+        const url = new URL(raw, origin + page);
+        if (url.origin !== origin) continue;
+        const pathname = decodeURIComponent(url.pathname);
+        let target = path.join(root, pathname.slice(prefix.length));
+        if (!pathname.startsWith(prefix) || (target !== root && !target.startsWith(root + path.sep))) {
+          throw Error(page + " links outside site: " + raw);
+        }
+        let info = await stat(target, { throwIfNoEntry: false });
+        if (info?.isDirectory()) {
+          target = path.join(target, "index.html");
+          info = await stat(target, { throwIfNoEntry: false });
+        }
+        if (!info?.isFile()) throw Error(page + " missing local file: " + raw);
+        if (url.hash && target.endsWith(".html")) {
+          fragments.push({ page, target, raw, id: decodeURIComponent(url.hash.slice(1)) });
+        }
+        if (portable && !raw.startsWith("#")) {
+          const relative = path.relative(path.dirname(entry), target);
+          attr.value = relative.split(path.sep).map(encodeURIComponent).join("/") + url.search + url.hash;
+        }
+        links++;
+      }
+    }
+    if (portable) await writeFile(entry, serialize(document));
+  }
+  if (!anchors.has(path.join(root, "index.html"))) throw Error("Missing site index");
+  for (const { page, target, raw, id } of fragments) {
+    if (!anchors.get(target)?.has(id)) throw Error(page + " missing anchor " + raw);
+  }
+  console.log("Validated local links, anchors and resources:", links, "at", prefix);
+}
+
+if (import.meta.main) await verify("dist");

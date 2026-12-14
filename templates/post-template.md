@@ -1,14 +1,14 @@
 ---
 title: "用一句话点明技术问题或实践主题"
 summary: "用 1–2 句话概括背景问题、核心方法与读者收获（必填，不超过 240 个字符）。"
-date: 2026-12-01
+date: 2026-12-01 # 改为实际发布日期，未来日期不会延迟上线
 author: "作者或团队署名"
 tags: ["性能分析"]
 # 封面图可选：将图片放入 public/images/<slug>.png 后取消下面两行注释（路径勿带前导 /）
 # cover: "images/<slug>.png"
 # coverAlt: "用一句话描述封面图表达的含义"
 featured: false
-# 默认设为草稿（不会出现在首页、搜索、标签或构建产物中）；本地预览及正式发布前改为 false 或删除此行
+# 审稿时保留 true，用 npm run review -- <slug> 查看。确认署名并准备上线后再改为 false。
 draft: true
 ---
 

@@ -1,6 +1,6 @@
 # 向 vLLM Ascend Blog 投稿
 
-投稿目标分支为 `vllm-ascend/blog:main`。通过审稿的文章随主分支部署到[博客首页](https://vllm-ascend.github.io/blog/)。示例稿与待发稿保留 `draft: true`。草稿不会生成博客网页，但提交到公开仓库的源文件仍可被读取。
+投稿目标分支为 `vllm-ascend/blog:main`。正式稿随主分支部署到[博客首页](https://vllm-ascend.github.io/blog/)。示例稿与待发稿保留 `draft: true`，可以在审稿包中查看。公开仓库中的草稿源码和审稿包均可被他人读取，`public/` 中的文件也会随站点发布，请先脱敏。
 
 从[文章模板](templates/post-template.md)起稿。首篇[社区资料指南](https://vllm-ascend.github.io/blog/posts/vllm-ascend-community-resources/)有表格、正文截图与外部参考资料，可对照[文章源文件](src/content/posts/vllm-ascend-community-resources.md)查看写法。
 
@@ -10,7 +10,7 @@
 
 有仓库写入权限的作者从最新 `main` 创建主题分支；外部贡献者先 fork 本仓库，再在自己的 fork 中创建分支。
 
-将 [templates/post-template.md](templates/post-template.md) 复制到 [src/content/posts/](src/content/posts/) 下，并用有意义的英文短横线名称命名（例如 `prefill-latency.md`）：
+将 [templates/post-template.md](templates/post-template.md) 复制到 [src/content/posts/](src/content/posts/) 下，文件名使用小写英文字母或数字，单词间用短横线分隔（例如 `prefill-latency.md`）。
 
 ```bash
 # Linux / macOS (Bash)
@@ -35,7 +35,7 @@ Copy-Item templates/post-template.md src/content/posts/prefill-latency.md
 | `date` | 是 | — | 发布日期（格式 `YYYY-MM-DD`）；首页按日期倒序排列，未来日期同样会展示 |
 | `author` | 是 | — | 对外展示的作者或团队署名（正式发布前请确认替换占位字样） |
 | `tags` | 是 | — | 字符串数组，至少包含 1 个主题标签（如 `["性能分析", "模型部署"]`） |
-| `draft` | 否 | `false` | 设为 `true` 时，首页、搜索、标签与归档均跳过该稿，也不会生成网页；**模板默认设为 `true` 防误发**，本地预览与正式发布时改为 `false` 或移除该行 |
+| `draft` | 否 | `false` | 模板中为 `true`，正式构建跳过该稿。审稿时可以保留，准备发布后再改为 `false` 或删除该行 |
 | `cover` | 否 | — | 封面图路径（文件放 `public/images/`，此处填 `images/<slug>.png`，勿带前导 `/`） |
 | `coverAlt` | 否 | — | 封面图的无障碍替代文本（配置 `cover` 时建议一并填写） |
 | `featured` | 否 | `false` | 是否推荐展示；多个推荐稿中最新一篇占据首页头图位，侧栏“推荐阅读”最多列 5 篇（需要推荐时可在 PR 中说明） |
@@ -58,14 +58,14 @@ Copy-Item templates/post-template.md src/content/posts/prefill-latency.md
 
 ## 3. 本地预览与生产构建校验
 
-环境要求 **Node.js 24.13.0 至 24.x**。将你正在编写的文章设为 `draft: false` 后，在仓库根目录启动开发预览：
+环境要求 **Node.js 24.13.0 至 24.x**。保留模板中的 `draft: true`，用文章文件名去掉 `.md` 后的部分指定稿件。
 
 ```bash
 npm ci
-npm run dev
+npm run review -- prefill-latency
 ```
 
-打开终端提示的本地地址，从首页点进新文章，确认标题、摘要、表格、代码块、图片和右侧目录显示正常。
+打开 `dist-review/index.html`，从顶部审稿栏进入文章，检查标题、署名、表格、代码块、图片和目录。可用空格分隔多个稿件名。改稿后重新运行命令即可。审稿包包含正式文章和选中的草稿，独立于 `dist/`。常规 `npm run dev` 仅展示正式稿。
 
 提交前请模拟正式项目站 `/blog` 子路径跑一次完整的生产构建与静态产物校验（`verify` 会逐页检查所有站内链接、图片资源和标题锚点）：
 
@@ -90,14 +90,16 @@ npm run preview
 
 ## 4. 发起 PR、审稿预览与上线核验
 
-将文章与配套图片提交到主题分支并推送，向 `vllm-ascend/blog` 的 `main` 分支发起 Pull Request（仓库已提供 PR 模板供逐项勾选；只需提交源码文件，请勿提交 `dist/`）。
+将文章与配套图片提交到主题分支并推送，向 `vllm-ascend/blog` 的 `main` 分支发起 Pull Request，按 [PR 模板](.github/pull_request_template.md) 标明发布意向。只提交源码文件，请勿提交 `dist/` 或 `dist-review/`。
 
-稿件可以立即发布，也可以保留在主分支待发。立即发布时设为 `draft: false` 或省略该字段，合入 `main` 且 Pages 部署成功后即可访问。待发稿保留 `draft: true`，准备发布时再提 PR 更改该字段。已上线的文章若改为草稿，下一次部署后原网址会返回 404。
+**GitHub Draft PR** 控制评审和合入，转为 Ready 时不会改文章字段。**文章的 `draft`** 决定正式站是否生成网页。希望合入即发布时，先确认署名和日期，在同一个 PR 将 `draft` 改为 `false` 并复核最新预览。已上线的文章若改为草稿，下一次部署后原网址会返回 404。
+
+审稿包按 PR 与目标分支的合并结果生成。系统自动选择本次变更的 `src/content/posts/<slug>.md`、正文插图目录 `src/content/posts/images/<slug>/` 和同名封面 `public/images/<slug>.*` 对应的文章。仅修改通用模板时，包中只展示正式稿。
 
 | 阶段 | 作者或维护者核验方式 |
 | :--- | :--- |
-| **PR 已提交** | 查看 PR 底部 **Checks** 中的 **Build and publish the blog → build**（自动执行 `npm ci`、`build` 与 `verify`）。若失败，展开对应步骤日志定位断链或字段格式错误。 |
-| **下载 PR 静态预览包** | 进入该次 Actions 运行摘要页，在 **Artifacts** 下载 `blog-preview`（保留 7 天），按 `/blog/` 子路径挂载到本地静态 HTTP 服务查看，或直接在本地检出 PR 分支运行 `npm run preview`。 |
+| **PR 已提交** | 打开 **Checks → Build and publish the blog → build**，查看测试、正式构建、站内链接和审稿包校验。外部投稿可能需要维护者先批准工作流运行。 |
+| **查看审稿包** | 登录 GitHub，从最新运行的 **Summary** 下载 `blog-preview`（保留 7 天），完整解压后用浏览器打开根目录的 `index.html`。顶部展示版本与稿件状态，`blog-preview.txt` 记录完整的 PR head SHA。每次推送后核对新版本。 |
 | **PR 已合入 `main`** | 打开 [Pages 发布工作流](https://github.com/vllm-ascend/blog/actions/workflows/pages.yml)，确认 `build` 与 `deploy` 均成功，随后访问线上地址从首页点进文章、刷新深链接并检查标签与目录。 |
 | **发布后勘误或撤稿** | 从最新 `main` 新开分支提修订 PR，保留原文件名以维持既有外链有效；如需下线已公开传播的文章，请先由维护者评估旧链接跳转或说明方案。 |
 
