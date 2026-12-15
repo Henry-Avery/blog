@@ -43,6 +43,7 @@ test("one bot comment follows the latest revision, image-only edits and closure"
   await run();
   const bot = comments[0];
   assert.equal(bot.body.split("/preview/?pr=12&post=hello").length, 2);
+  assert.ok(bot.body.includes("[查看检查结果](https://github.com/example/blog/pull/12/checks)"));
   comments.unshift({ id: 9, user: { login: "reviewer" }, body: bot.body });
   await run();
   files.shift();
@@ -51,7 +52,7 @@ test("one bot comment follows the latest revision, image-only edits and closure"
   assert.ok(bot.body.includes(pr.head.sha));
   pr.state = "closed";
   await run();
-  assert.doesNotMatch(bot.body, /\/preview\//);
+  assert.doesNotMatch(bot.body, /\/preview\/|\/checks/);
   assert.deepEqual(writes, ["create", 4, 4]);
 });
 

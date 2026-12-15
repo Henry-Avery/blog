@@ -16,4 +16,4 @@
 
 ## 审稿
 
-投稿请点击 **Conversation** 中机器人评论的「在线预览」，核对版本、署名、图片与发布意向。查看完整构建效果时，从最新 **build** 的运行摘要下载 `blog-preview`，解压后打开 `index.html`。GitHub Draft PR 转为 Ready 不会改变文章的 `draft` 字段。
+投稿请点击 **Conversation** 中机器人评论的「在线预览」，核对版本、署名、图片与发布意向。点击「查看检查结果」确认构建状态。查看完整构建效果时，从最新 **build** 的运行摘要下载 `blog-preview`，解压后打开 `index.html`。GitHub Draft PR 转为 Ready 不会改变文章的 `draft` 字段。

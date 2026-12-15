@@ -29,8 +29,9 @@ export async function updatePreview(github, repo, number, site) {
     }
   }
   if (!links.length && !previous) return;
+  const checks = "https://github.com/" + repo.owner + "/" + repo.repo + "/pull/" + number + "/checks";
   const message = links.length
-    ? [...links, "", "打开时读取最新稿件。完整构建效果见 Checks 中的 `blog-preview`。"].join("\n")
+    ? [...links, "", "[查看检查结果](" + checks + ") · 预览随提交更新。构建通过后，可在运行摘要下载 `blog-preview`。"].join("\n")
     : state === "open" ? "本次变更已不含可预览的稿件。" : "PR 已关闭，审稿预览已结束。";
   const body = `${marker}\n### 博客审稿 · \`${head.sha.slice(0, 8)}\`\n\n${message}`;
   if (previous?.body === body) return;
