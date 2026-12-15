@@ -1,0 +1,43 @@
+name: Link to the post preview
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Existing pull request number
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: post-preview-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Only run trusted scripts from main. Never check out the fork or load its artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src/lib
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          SITE_URL: ${{ vars.BLOG_SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+          BASE_PATH: ${{ vars.BLOG_BASE_PATH || format('/{0}', github.event.repository.name) }}
+        with:
+          script: |
+            const { updatePreview } = await import(process.env.GITHUB_WORKSPACE + '/scripts/preview-comment.mjs')
+            const { PR_NUMBER, SITE_URL, BASE_PATH } = process.env
+            await updatePreview(github, context.repo, Number(PR_NUMBER), new URL(BASE_PATH, SITE_URL))

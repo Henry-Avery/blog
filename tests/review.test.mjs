@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import path from "node:path";
 import test from "node:test";
 import { verify } from "../scripts/check-dist.mjs";
-import { changedPosts } from "../scripts/review.mjs";
+import { changedPosts } from "../src/lib/changed-posts.mjs";
 
 function fixture(t) {
   const dir = mkdtempSync(path.resolve(".review-test-"));

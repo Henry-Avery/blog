@@ -17,7 +17,7 @@ const favicon = ["favicon.svg", "favicon.png", "favicon.ico"].find(f =>
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  {review && <meta name="robots" content="noindex, nofollow"/>}
+  {(review || Astro.props.noindex) && <meta name="robots" content="noindex, nofollow"/>}
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="description" content={description}/>{favicon && <link rel="icon" href={href(favicon)}/>}<title>{title} · vLLM Ascend Blog</title>
   <script is:inline>
