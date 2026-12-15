@@ -9,15 +9,15 @@ const image = { filename: "src/content/posts/images/hello/fig.png", status: "mod
 const repo = { owner: "example", repo: "blog" };
 
 function workflow() {
-  const pr = { state: "open", base: { ref: "main" }, head: { sha } };
+  const pr = { number: 12, state: "open", base: { ref: "main" }, head: { sha, ref: "post/demo", repo: { id: 5 } } };
   const files = [post, image];
   const comments = [];
   const writes = [];
   const github = {
     paginate: fn => fn(),
     rest: {
-      pulls: { get: () => ({ data: pr }), listFiles: () => files },
-      repos: { getContent: ({ ref }) => {
+      pulls: { list: () => [pr], get: () => ({ data: pr }), listFiles: () => files },
+      repos: { listPullRequestsAssociatedWithCommit: () => [pr], getContent: ({ ref }) => {
         assert.equal(ref, pr.head.sha);
         return { data: [{ type: "file", name: "hello.md" }] };
       } },
@@ -35,8 +35,47 @@ function workflow() {
     }
   };
   return { pr, files, comments, writes, github,
-    run: () => updatePreview(github, repo, 12, new URL("https://example.github.io/blog/")) };
+    run: build => updatePreview(github, repo, build ? 0 : 12, new URL("https://example.github.io/blog/"), build) };
 }
+
+const build = {
+  path: ".github/workflows/pages.yml", event: "pull_request", conclusion: "success",
+  head_repository: { id: 5 }, head_branch: "post/demo", head_sha: sha, pull_requests: []
+};
+
+test("a completed fork build without PR metadata updates just one comment, then retires it on merge", async () => {
+  const { run, writes, comments, pr } = workflow();
+  await run({ ...build, conclusion: "failure" });
+  assert.match(comments[0].body, /pull\/12\/checks/);
+  await run(build);
+  pr.head.sha = "b".repeat(40);
+  await run(build);
+  await run({ ...build, head_sha: pr.head.sha });
+  assert.deepEqual(writes, ["create", 4]);
+  const deploy = { ...build, event: "push", head_branch: "main" };
+  await run(deploy);
+  Object.assign(pr, { state: "closed", merged_at: "2026-11-01", merge_commit_sha: "c".repeat(40) });
+  await run(deploy);
+  assert.deepEqual(writes, ["create", 4]);
+  await run({ ...deploy, head_sha: pr.merge_commit_sha });
+  assert.deepEqual(writes, ["create", 4, 4]);
+  assert.doesNotMatch(comments[0].body, /\/preview\//);
+});
+
+test("skip unapproved, unrelated, ambiguous and stale builds, even with a PR number in the payload", async () => {
+  const { run, writes, github, pr } = workflow();
+  for (const change of [
+    { conclusion: "action_required" }, { conclusion: "cancelled" }, { event: "workflow_dispatch" },
+    { path: "other.yml" }, { head_repository: null }, { head_repository: { id: 6 } },
+    { head_sha: "b".repeat(40) }, { head_branch: "other" }
+  ]) await run({ ...build, pull_requests: [{ number: 12 }], ...change });
+  github.rest.pulls.list = () => [pr, { ...pr, number: 15 }];
+  await run(build);
+  github.rest.pulls.list = () => [pr];
+  github.rest.pulls.get = () => ({ data: { ...pr, head: { ...pr.head, sha: "c".repeat(40) } } });
+  await run(build);
+  assert.deepEqual(writes, []);
+});
 
 test("one bot comment follows the latest revision, image-only edits and closure", async () => {
   const { pr, files, comments, writes, run } = workflow();
