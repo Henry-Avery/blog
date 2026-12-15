@@ -1,0 +1,104 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { href } from "../blog";
+const repo = process.env.GITHUB_REPOSITORY || "vllm-ascend/blog";
+---
+<Shell title="PR 稿件预览" noindex>
+  <section id="review-bar" aria-live="polite" data-repo={repo} data-base={href()}>
+    <strong>PR 稿件预览</strong>
+    <a id="pr-link" href={`https://github.com/${repo}/pulls`}>返回 GitHub</a>
+    <p id="status">正在读取最新稿件…</p>
+  </section>
+  <div class="articlelayout" id="preview" hidden>
+    <article class="post">
+      <h1></h1>
+      <div class="meta"></div>
+      <div class="byline"></div>
+      <div class="tags"></div>
+      <div class="prose"></div>
+    </article>
+    <nav class="toc" aria-label="本文目录"></nav>
+  </div>
+</Shell>
+<style>
+  #review-bar { padding: 14px 18px; border-left: 3px solid var(--blue); background: var(--soft); margin-bottom: 32px }
+  #pr-link { margin-left: 1em; color: var(--blue); text-decoration: underline }
+  #status { margin-top: 6px; font-size: 14px; color: var(--muted) }
+  #preview[hidden] { display: none }
+  .prose { overflow-x: auto }
+  .prose :global(pre) { background: var(--soft) }
+</style>
+<script>
+  import GithubSlugger from "github-slugger";
+  import { fetchPost, imageURL } from "../preview.mjs";
+
+  const bar = document.querySelector<HTMLElement>("#review-bar")!;
+  const { repo, base } = bar.dataset;
+  const message = bar.querySelector("#status")!;
+  const link = bar.querySelector<HTMLAnchorElement>("#pr-link")!;
+  const params = new URLSearchParams(location.search);
+  const number = params.get("pr") || "";
+  const slug = params.get("post") || "";
+  const preview = document.querySelector<HTMLElement>("#preview")!;
+
+  async function show() {
+    if (/^[1-9]\d*$/.test(number)) {
+      link.href = `https://github.com/${repo}/pull/${number}`;
+      link.textContent = "PR #" + number;
+    }
+    const post = await fetchPost(repo, number, slug);
+    if (!post) {
+      message.textContent = "PR 已关闭，审稿预览已结束。";
+      return;
+    }
+    const { meta, html, posts, root, sha } = post;
+    const state = meta.draft ? "草稿，合入后不发布" : "合入后发布";
+    message.textContent = `${sha.slice(0, 8)} · ${state} · 完整构建效果见审稿包。`;
+    document.title = "审稿 · " + meta.title;
+    preview.querySelector("h1")!.textContent = meta.title;
+    preview.querySelector(".meta")!.textContent = meta.date;
+    preview.querySelector(".byline")!.textContent = meta.author;
+    preview.querySelector(".tags")!.textContent = meta.tags.map((tag: string) => "#" + tag).join("  ");
+    const prose = preview.querySelector(".prose")!;
+    const cover = imageURL(meta.cover, root + "public/");
+    if (cover) {
+      const image = new Image();
+      image.className = "hero";
+      image.alt = typeof meta.coverAlt === "string" ? meta.coverAlt : "";
+      image.src = cover;
+      prose.before(image);
+    }
+
+    // Rewrite resources in an inert template before the browser can request them.
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    for (const image of template.content.querySelectorAll("img")) {
+      const url = imageURL(image.getAttribute("src"), posts);
+      if (url) image.src = url;
+      else image.replaceWith(image.alt || "未加载外部图片");
+    }
+    for (const a of template.content.querySelectorAll("a")) {
+      const href = a.getAttribute("href") || "";
+      const local = /^\.\.\/([a-z0-9-]+)\/(#.*)?$/.exec(href);
+      if (local) a.href = base + "posts/" + local[1] + "/" + (local[2] || "");
+      else if (/^https?:\/\//i.test(href)) a.rel = "noopener noreferrer nofollow ugc";
+      else if (!href.startsWith("#")) a.removeAttribute("href");
+    }
+    prose.replaceChildren(template.content);
+    const toc = preview.querySelector(".toc")!;
+    if (prose.querySelector("h2,h3")) toc.append(Object.assign(document.createElement("h2"), { textContent: "本文目录" }));
+    const ids = new GithubSlugger();
+    for (const heading of prose.querySelectorAll("h2,h3")) {
+      const a = document.createElement("a");
+      a.textContent = heading.textContent;
+      heading.id = ids.slug(heading.textContent || "");
+      a.href = "#" + heading.id;
+      if (heading.tagName === "H3") a.className = "sub";
+      toc.append(a);
+    }
+    preview.hidden = false;
+  }
+  show().catch(() => {
+    message.textContent = "暂时无法读取这篇稿件。请返回 PR 查看 GitHub 原稿或下载最新审稿包。";
+  });
+</script>

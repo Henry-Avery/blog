@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "astro";
 import { verify } from "./check-dist.mjs";
+import { changedPosts } from "../src/lib/changed-posts.mjs";
 
 const posts = "src/content/posts/";
 const output = "dist-review";
@@ -10,25 +11,12 @@ function hasPost(slug) {
   return existsSync(posts + slug + ".md");
 }
 
-export function changedPosts(files, exists = hasPost) {
-  const slugs = new Set();
-  for (const file of files) {
-    const post = file.match(/^src\/content\/posts\/([^/]+)\.md$/);
-    const image = file.match(/^src\/content\/posts\/images\/([^/]+)\//);
-    const cover = file.match(/^public\/images\/([^/]+)\.[^.]+$/);
-    const asset = image?.[1] ?? cover?.[1];
-    if (post) slugs.add(post[1]);
-    if (asset && exists(asset)) slugs.add(asset);
-  }
-  return [...slugs];
-}
-
 async function review(args) {
   const pr = args.length === 1 && args[0] === "--pr";
   // pull_request checks out the test merge. Its first parent is the exact base.
   const slugs = pr ? changedPosts(execFileSync("git", [
     "diff", "--name-only", "--no-renames", "-z", "HEAD^1", "HEAD", "--", posts, "public/images/"
-  ], { encoding: "utf8" }).split("\0")) : args;
+  ], { encoding: "utf8" }).split("\0"), hasPost) : args;
   for (const slug of slugs) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw Error("Invalid post slug: " + slug);
     if (!pr && !hasPost(slug)) throw Error("Unknown post: " + slug);

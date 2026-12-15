@@ -15,7 +15,8 @@
 ```text
 ├── .github/
 │   ├── pull_request_template.md   # 投稿 PR 自检清单
-│   └── workflows/pages.yml        # PR 构建校验与 main 自动部署工作流
+│   ├── workflows/pages.yml        # PR 构建校验与 main 自动部署
+│   └── workflows/post-preview.yml # 更新 PR 中的稿件预览链接
 ├── .readthedocs.yaml              # Read the Docs 构建配置（支持挂载至 docs.vllm.ai 子项目）
 ├── public/
 │   ├── favicon.(svg|png|ico)      # 浏览器标签页图标（放入后由 Shell.astro 自动识别挂载）
@@ -58,7 +59,8 @@ npm run preview    # 预览构建后的静态站点
 ## 部署与运维说明
 
 1. **自动构建与发布**：
-   - PR 的 `build` 任务先测试并校验正式产物 `dist/`，再单独构建 `dist-review/`，其中包含本次修改的草稿。登录 GitHub 后可从 Actions 运行摘要下载 `blog-preview`（保留 7 天），完整解压并打开 `index.html`。PR 工作流只有仓库读取权限，不部署网站。
+   - 投稿 PR 的 **Conversation** 中有一条机器人评论，点「在线预览」即可查看最新稿件。[评论工作流](.github/workflows/post-preview.yml) 只运行 `main` 上的脚本，读取变更清单并更新自己的评论，不执行 PR 代码。给已有 PR 补链接时，可在 **Actions → Link to the post preview → Run workflow** 选择 `main` 并填写 PR 编号。
+   - PR 的 `build` 任务仍只有读取权限。它先测试并校验正式产物 `dist/`，再单独构建含本次修改草稿的 `dist-review/`。登录 GitHub 后可从 Actions 运行摘要下载 `blog-preview`（保留 7 天），完整解压并打开 `index.html`。
    - 合入 `main` 或在 `main` 手动运行工作流时，校验成功后仅将 `dist/` 发布至 GitHub Pages。请核对 `deploy` 任务结果与[正式站](https://vllm-ascend.github.io/blog/)的文章地址。
    - `notify-readthedocs` 独立通知文档站重建。配置 `RTD_API_TOKEN` 后，工作流请求 `RTD_PROJECTS` 指定项目的 `latest` 构建（默认 `vllm-ascend vllm-ascend-cn`）。缺少令牌时摘要会显示已跳过。请求成功后，文档站的构建结果和导航仍需分别核对。
 2. **路径、Read the Docs 子项目与自定义域名切换**：
